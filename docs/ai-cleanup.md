@@ -10,6 +10,7 @@ When the LLM is configured, these text routes become available. They return `403
 - `POST /v1/text/process?intent=edit-selected` -- apply an instruction to a selected text range
 - `POST /v1/text/suggest` -- return 2-3 alternative phrasings (always soft-fails)
 - `POST /v1/text/summarize` -- one-line summary of a saved note (always soft-fails)
+- `POST /v1/vocabulary/judge` -- decides which retyped words are names or terms worth adding to My Words. Its only input is isolated pairs of one to three words (what dictation wrote, what the user typed instead), never a sentence. Nothing is stored; only counts are logged. Turn it off with `DICTION_VOCAB_JUDGE=0`
 
 Transcript cleanup also honours a `"formatting"` flag in the request context: when set
 (or omitted, which means on), `LLM_PROMPT_FORMATTING` is appended to the cleanup prompt so
@@ -33,6 +34,8 @@ See `AGENTS.md` for the full wire format.
 | `LLM_REASONING_EFFORT` | No | OpenAI-compatible reasoning effort such as `none`, `low`, `medium`, or `high`. Omitted by default. **gpt-oss-20b (Groq, Ollama, llama.cpp): set `low`.** At its default effort the model can spend the whole output budget on hidden reasoning and return nothing for a long dictation, so the gateway keeps the raw text. Not a default because OpenAI models without reasoning reject the parameter. |
 | `LLM_PROMPT_FORMATTING` | No | Appended to `LLM_PROMPT` when the client requests formatting. Defaults to the built-in formatting rules. |
 | `LLM_PROMPT_SUMMARY` | No | System prompt for `/v1/text/summarize`. Defaults to the built-in summary prompt. |
+| `LLM_PROMPT_VOCAB_JUDGE` | No | System prompt for `/v1/vocabulary/judge`. String or a file path starting with `/`. Defaults to the built-in prompt (printed in `AGENTS.md`). |
+| `DICTION_VOCAB_JUDGE` | No | Set to `0` to turn `/v1/vocabulary/judge` off. Default on. |
 | `TEXT_ROUTES_OPEN` | No | Set to `true` to open `/v1/text/process`, `/v1/text/suggest` and `/v1/text/summarize` to every caller. Default `false`: they return 403, except to paired devices. Not needed with `DICTION_GATEWAY_AUTH=required`. |
 | `DICTION_ENHANCE_TIMEOUT_MS` | No | How long the cleanup pass may run **while the user is waiting** — `/v1/audio/transcriptions`, and `/v1/audio/stream` on voice-edit intents. Default `20000` (20s), sized for a local model on CPU. On timeout the raw transcript is returned, so nothing is ever lost. Set `0` for no limit. |
 | `DICTION_LIVE_ENHANCE_TIMEOUT_MS` | No | How long the app waits for the cleanup pass before it inserts the raw transcript instead (`/v1/audio/stream?split_enhance=true`). Default `8000` (8s). Raise it if your LLM is slow and dictations often land uncleaned. The gateway reports the value on `/v1/models` (`writing_tools.post_delivery_ms`) and the app picks it up the next time it checks the server (opening Writing Tools, or the first dictation after an hour); app releases older than this field wait 9s whatever you set. The app waits this value plus 1s, never less than 9s or more than 121s. Set `0` for no limit (the app then waits 121s). |

@@ -123,6 +123,7 @@ func capsFor(
 		pairing:        keyStore != nil,
 		keyRotation:    keyStore != nil && !keyStore.Pinned(),
 		postDeliveryMs: liveEnhanceTimeoutMs,
+		vocabJudge:     vocabJudgeEnabled(),
 	}
 	// Live text: the app asks for preview=cloud only when this says so.
 	caps.preview, caps.previewOpus = gw.PreviewCapabilities()
@@ -207,6 +208,7 @@ func buildMux() (http.Handler, string, error) {
 	mux.HandleFunc("/v1/text/suggest", textMW(handleTextSuggest(llm)))
 	mux.HandleFunc("/v1/text/summarize", textMW(handleTextSummarize(llm)))
 	mux.HandleFunc("/v1/chat", textMW(chat.ChatHandler(chatEngine)))
+	mux.HandleFunc("/v1/vocabulary/judge", textMW(vocabJudgeHandler(llm)))
 	if keyStore != nil {
 		pairing.RegisterRoutes(mux, keyStore)
 	}

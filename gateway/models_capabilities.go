@@ -18,6 +18,8 @@ type capabilityFlags struct {
 	previewOpus bool
 	// chat: POST /v1/chat has a backend and this caller can reach it.
 	chat bool
+	// vocabJudge: DICTION_VOCAB_JUDGE is not 0; advertised only with the text routes.
+	vocabJudge bool
 }
 
 // withCapabilities adds a top-level "capabilities" object to /v1/models; data[] stays untouched.
@@ -73,6 +75,8 @@ func capabilitiesJSON(flags capabilityFlags) json.RawMessage {
 		"preview":      flags.preview,
 		"preview_opus": flags.previewOpus,
 		"chat":         flags.chat,
+		// Same reach as text_process: an LLM, and routes this caller may use.
+		"vocabulary_judge": flags.textRoutes && flags.vocabJudge,
 	})
 	return caps
 }

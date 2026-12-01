@@ -15,6 +15,7 @@ import (
 
 	"github.com/DictionLabs/Diction/gateway/core"
 	"github.com/DictionLabs/Diction/gateway/core/transcript"
+	"github.com/DictionLabs/Diction/gateway/core/vocabjudge"
 )
 
 const (
@@ -37,6 +38,7 @@ type llmConfig struct {
 	PromptSuggest      string
 	PromptFormatting   string
 	PromptSummary      string
+	PromptVocabJudge   string
 }
 
 // Output budget for every LLM call (processWithPrompt)
@@ -104,6 +106,7 @@ func llmConfigFromEnv() llmConfig {
 	promptSuggest := loadPromptEnv("LLM_PROMPT_SUGGEST", DefaultPromptSuggest)
 	promptFormatting := loadPromptEnv("LLM_PROMPT_FORMATTING", DefaultPromptFormatting)
 	promptSummary := loadPromptEnv("LLM_PROMPT_SUMMARY", DefaultPromptSummary)
+	promptVocabJudge := loadPromptEnv("LLM_PROMPT_VOCAB_JUDGE", vocabjudge.DefaultSystemPrompt)
 
 	return llmConfig{
 		Enabled:            enabled,
@@ -117,6 +120,7 @@ func llmConfigFromEnv() llmConfig {
 		PromptSuggest:      promptSuggest,
 		PromptFormatting:   promptFormatting,
 		PromptSummary:      promptSummary,
+		PromptVocabJudge:   promptVocabJudge,
 	}
 }
 

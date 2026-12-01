@@ -36,7 +36,7 @@ func TestWithCapabilities_TenKeysPreviewFalseByDefault(t *testing.T) {
 	want := map[string]bool{
 		"llm": false, "text_process": false, "text_suggest": false, "text_summarize": false,
 		"formatting": false, "pairing": false, "key_rotation": false,
-		"preview": false, "preview_opus": false, "chat": false,
+		"preview": false, "preview_opus": false, "chat": false, "vocabulary_judge": false,
 	}
 	if len(caps) != len(want) {
 		t.Errorf("capabilities = %v, want exactly %v", caps, want)
