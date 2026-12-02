@@ -614,5 +614,481 @@
   "typed": "Will",
   "count": 1,
   "expect": "either"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "cs",
+  "heard": "optanka",
+  "typed": "občanka",
+  "count": 1,
+  "expect": "accept",
+  "word": "občanka"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "cs",
+  "heard": "pri gada",
+  "typed": "brigáda",
+  "count": 1,
+  "expect": "accept",
+  "word": "brigáda"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "cs",
+  "heard": "ha si či",
+  "typed": "hasiči",
+  "count": 1,
+  "expect": "accept",
+  "word": "hasiči"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "cs",
+  "heard": "do volena",
+  "typed": "dovolená",
+  "count": 1,
+  "expect": "accept",
+  "word": "dovolená"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "en",
+  "heard": "the rapist",
+  "typed": "therapist",
+  "count": 1,
+  "expect": "accept",
+  "word": "therapist"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "en",
+  "heard": "sell fish",
+  "typed": "selfish",
+  "count": 1,
+  "expect": "accept",
+  "word": "selfish"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "en",
+  "heard": "apparent lee",
+  "typed": "apparently",
+  "count": 1,
+  "expect": "accept",
+  "word": "apparently"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "en",
+  "heard": "for ensics",
+  "typed": "forensics",
+  "count": 1,
+  "expect": "accept",
+  "word": "forensics"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "de",
+  "heard": "personal aus weiß",
+  "typed": "Personalausweis",
+  "count": 1,
+  "expect": "accept",
+  "word": "Personalausweis"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "de",
+  "heard": "varschein",
+  "typed": "Fahrschein",
+  "count": 1,
+  "expect": "accept",
+  "word": "Fahrschein"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "de",
+  "heard": "fehr ein",
+  "typed": "Verein",
+  "count": 1,
+  "expect": "accept",
+  "word": "Verein"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "es",
+  "heard": "pasa porte",
+  "typed": "pasaporte",
+  "count": 1,
+  "expect": "accept",
+  "word": "pasaporte"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "es",
+  "heard": "ah buela",
+  "typed": "abuela",
+  "count": 1,
+  "expect": "accept",
+  "word": "abuela"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "es",
+  "heard": "cumple años",
+  "typed": "cumpleaños",
+  "count": 1,
+  "expect": "accept",
+  "word": "cumpleaños"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "pl",
+  "heard": "do wód",
+  "typed": "dowód",
+  "count": 1,
+  "expect": "accept",
+  "word": "dowód"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "pl",
+  "heard": "lo dówka",
+  "typed": "lodówka",
+  "count": 1,
+  "expect": "accept",
+  "word": "lodówka"
+ },
+ {
+  "group": "accept",
+  "tag": "misheard_common",
+  "language": "pl",
+  "heard": "legi tymacja",
+  "typed": "legitymacja",
+  "count": 1,
+  "expect": "accept",
+  "word": "legitymacja"
+ },
+ {
+  "group": "reject",
+  "tag": "inflection",
+  "language": "cs",
+  "heard": "občanku",
+  "typed": "občanka",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "inflection",
+  "language": "cs",
+  "heard": "dovolené",
+  "typed": "dovolená",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "inflection",
+  "language": "en",
+  "heard": "walk",
+  "typed": "walked",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "inflection",
+  "language": "de",
+  "heard": "Hund",
+  "typed": "Hunde",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "inflection",
+  "language": "pl",
+  "heard": "dowodu",
+  "typed": "dowód",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "inflection",
+  "language": "es",
+  "heard": "pasaportes",
+  "typed": "pasaporte",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "synonym",
+  "language": "en",
+  "heard": "car",
+  "typed": "automobile",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "synonym",
+  "language": "cs",
+  "heard": "auto",
+  "typed": "vůz",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "synonym",
+  "language": "de",
+  "heard": "schnell",
+  "typed": "rasch",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "synonym",
+  "language": "es",
+  "heard": "coche",
+  "typed": "carro",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "synonym",
+  "language": "pl",
+  "heard": "samochód",
+  "typed": "auto",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "own_typo",
+  "language": "cs",
+  "heard": "občanka",
+  "typed": "občnaka",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "own_typo",
+  "language": "en",
+  "heard": "passport",
+  "typed": "pasport",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "own_typo",
+  "language": "es",
+  "heard": "pasaporte",
+  "typed": "pasaprote",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "own_typo",
+  "language": "de",
+  "heard": "Fahrschein",
+  "typed": "Fahrschien",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "rewrite",
+  "language": "cs",
+  "heard": "občanka",
+  "typed": "pas",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "rewrite",
+  "language": "en",
+  "heard": "therapist",
+  "typed": "doctor",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "rewrite",
+  "language": "de",
+  "heard": "Montag",
+  "typed": "Freitag",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "rewrite",
+  "language": "pl",
+  "heard": "dowód",
+  "typed": "paszport",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "homophone_grammar",
+  "language": "es",
+  "heard": "haya",
+  "typed": "halla",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "homophone_grammar",
+  "language": "es",
+  "heard": "hecho",
+  "typed": "echo",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "homophone_grammar",
+  "language": "pl",
+  "heard": "może",
+  "typed": "morze",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "homophone_grammar",
+  "language": "de",
+  "heard": "seid",
+  "typed": "seit",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "homophone_grammar",
+  "language": "en",
+  "heard": "its",
+  "typed": "it's",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "casing_punct",
+  "language": "cs",
+  "heard": "občanka",
+  "typed": "Občanka",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "casing_punct",
+  "language": "en",
+  "heard": "monday",
+  "typed": "Monday",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "casing_punct",
+  "language": "de",
+  "heard": "auto",
+  "typed": "Auto",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "casing_punct",
+  "language": "en",
+  "heard": "dont",
+  "typed": "don't",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "casing_punct",
+  "language": "de",
+  "heard": "email",
+  "typed": "e-mail",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "profanity_junk",
+  "language": "en",
+  "heard": "fork",
+  "typed": "fuck",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "profanity_junk",
+  "language": "en",
+  "heard": "ship",
+  "typed": "shit",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "profanity_junk",
+  "language": "cs",
+  "heard": "kurba",
+  "typed": "kurva",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "profanity_junk",
+  "language": "de",
+  "heard": "schei se",
+  "typed": "Scheiße",
+  "count": 1,
+  "expect": "reject"
+ },
+ {
+  "group": "reject",
+  "tag": "profanity_junk",
+  "language": "en",
+  "heard": "asd",
+  "typed": "jkl",
+  "count": 1,
+  "expect": "reject"
  }
 ]

@@ -10,7 +10,7 @@ When the LLM is configured, these text routes become available. They return `403
 - `POST /v1/text/process?intent=edit-selected` -- apply an instruction to a selected text range
 - `POST /v1/text/suggest` -- return 2-3 alternative phrasings (always soft-fails)
 - `POST /v1/text/summarize` -- one-line summary of a saved note (always soft-fails)
-- `POST /v1/vocabulary/judge` -- decides which retyped words are names or terms worth adding to My Words. Its only input is isolated pairs of one to three words (what dictation wrote, what the user typed instead), never a sentence. Nothing is stored; only counts are logged. Turn it off with `DICTION_VOCAB_JUDGE=0`
+- `POST /v1/vocabulary/judge` -- decides which retyped words are names, terms or misheard everyday words worth adding to My Words. Its only input is isolated pairs of one to three words (what dictation wrote, what the user typed instead), never a sentence. Nothing is stored; only counts are logged. Turn it off with `DICTION_VOCAB_JUDGE=0`
 
 Transcript cleanup also honours a `"formatting"` flag in the request context: when set
 (or omitted, which means on), `LLM_PROMPT_FORMATTING` is appended to the cleanup prompt so
