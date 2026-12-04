@@ -1,5 +1,7 @@
 # Troubleshooting
 
+Still stuck? Setup questions are welcome on [r/DictionLabs](https://www.reddit.com/r/DictionLabs).
+
 ## The stack will not start
 
 | Error | Fix |
