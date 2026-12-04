@@ -228,6 +228,10 @@ The keyboard has no ads and no tracking, and what you type on the keys never lea
 
 Don't want to run a server? Diction Cloud does it for you, with no setup. Diction runs the speech models and the AI on its own GPU servers. You get the most accurate transcription and every writing tool from the first tap. There's a free trial in the app.
 
+## Community
+
+Setup questions, bug reports and ideas for the next release are welcome in [r/DictionLabs](https://www.reddit.com/r/DictionLabs), or as a [GitHub issue](https://github.com/DictionLabs/Diction/issues).
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
