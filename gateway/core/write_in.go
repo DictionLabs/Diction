@@ -9,9 +9,7 @@ import (
 	"golang.org/x/text/language/display"
 )
 
-// Write in (v17): the language a dictation's Clean up writes its text in, chosen per app in the
-// iOS app (context key "writeIn"). Absent = same as spoken, exactly as before the key existed.
-// Only Clean up reads it; edit intents, Fix Text and summaries never do.
+// Write in (v17): context key "writeIn" sets Clean up's output language; absent = as spoken.
 
 const writeInContextKey = "writeIn"
 
@@ -24,9 +22,7 @@ var writeInNames = map[string]string{
 	"yue": "Cantonese",
 }
 
-// NormalizeWriteIn returns the language code a Write in value asks for, or "" for same as
-// spoken: empty, "auto", "spoken" and anything that is not a plain language code (it is
-// interpolated into the prompt, so free text never passes).
+// NormalizeWriteIn returns the Write in language code, or "" (spoken) for anything not a code.
 func NormalizeWriteIn(v string) string {
 	v = strings.ToLower(strings.TrimSpace(strings.ReplaceAll(v, "_", "-")))
 	if v == "" || IsAutoDetect(v) || v == "spoken" || !writeInPattern.MatchString(v) {
@@ -49,8 +45,7 @@ func WriteInLanguage(contextJSON string) string {
 	return NormalizeWriteIn(obj.WriteIn)
 }
 
-// WriteInName is the English name the prompt uses for a Write in code ("cs" → "Czech",
-// "zh-hant" → "Traditional Chinese"); the code itself when no name is known.
+// WriteInName is the English name of a Write in code ("cs" → "Czech"), else the code itself.
 func WriteInName(code string) string {
 	if code == "" {
 		return ""
@@ -68,18 +63,14 @@ func WriteInName(code string) string {
 	return code
 }
 
-// Byte band for a Write in output against its raw. Translation changes every word, so the
-// word-based guards cannot judge it; UTF-8 bytes stay within this band across scripts (measured
-// shapes: zh→en ≈ 1–1.7×, en→zh ≈ 0.6×, th/hi→en ≈ 0.5×, en→hi ≈ 1.6×).
+// Write in byte band vs the raw (measured: zh→en 1–1.7×, en→zh 0.6×, th/hi→en 0.5×, en→hi 1.6×).
 const (
 	writeInMinPercent = 25
 	writeInMaxPercent = 300
 	writeInShortRaw   = 20
 )
 
-// WriteInAcceptable is the guard for a Clean up that was asked to write in another language:
-// non-empty, and for a raw over 20 bytes within 25 %–300 % of its UTF-8 length. It replaces the
-// word-overlap and word-keep guards only when Write in is set.
+// WriteInAcceptable: non-empty and, for a raw over 20 bytes, 25–300 % of its UTF-8 length.
 func WriteInAcceptable(raw, out string) bool {
 	if strings.TrimSpace(out) == "" {
 		return false
@@ -90,8 +81,7 @@ func WriteInAcceptable(raw, out string) bool {
 	return len(out)*100 >= len(raw)*writeInMinPercent && len(out)*100 <= len(raw)*writeInMaxPercent
 }
 
-// EnhancedAcceptableFor is EnhancedAcceptable unless the context asks for Write in, then
-// WriteInAcceptable.
+// EnhancedAcceptableFor: WriteInAcceptable when the context has Write in, else EnhancedAcceptable.
 func EnhancedAcceptableFor(raw, enhanced, contextJSON string) bool {
 	if WriteInLanguage(contextJSON) != "" {
 		return WriteInAcceptable(raw, enhanced)
