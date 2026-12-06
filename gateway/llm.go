@@ -64,6 +64,12 @@ const (
 		"never part of what you return. " +
 		"A Tone changes the style, never the language, unless it explicitly says to write or translate into a named language. " +
 		"Return only the corrected transcript, nothing else."
+	// DefaultPromptWriteIn is appended to the cleanup prompt only when the dictation carries Write in
+	// (context key "writeIn"): the language the user chose for the text, translating if needed.
+	DefaultPromptWriteIn = " A \"(Write in: X)\" line may follow the transcript: the speaker chose to have the text written in X. " +
+		"Then write the whole output in X: translate faithfully if they spoke another language, keeping every point, " +
+		"the meaning, names, numbers and their tone, adding, summarising and answering nothing; if they already spoke X, just clean it up. " +
+		"This overrides never translating, and the Language line then only says what was spoken. A Tone is applied in X."
 	DefaultPromptEdit = "You are a text editor. The text contains " + cursorMarker + " marking where the user's cursor is. " +
 		"Apply the user's spoken instruction to that text. Return only the full modified text, without the " + cursorMarker + " marker, and nothing else."
 	DefaultPromptEditSelected = "You are a text editor. Apply the user's spoken instruction to the selected portion of text. Return only the edited selection, nothing else."
@@ -314,6 +320,8 @@ type transcriptionContext struct {
 	Formatting *bool `json:"formatting,omitempty"`
 	// Language is a hint for the cleanup prompt
 	Language string `json:"language,omitempty"`
+	// WriteIn is the language the user chose for the cleaned text ("" = same as spoken).
+	WriteIn string `json:"writeIn,omitempty"`
 	// Instruction is Fix Text's prompt (intent=polish); "" means the Default.
 	Instruction string `json:"instruction,omitempty"`
 }
@@ -345,6 +353,10 @@ func (c llmConfig) processWithIntent(ctx context.Context, text, contextJSON, int
 		if tc.formattingEnabled() {
 			prompt += c.PromptFormatting
 		}
+		if w := core.NormalizeWriteIn(tc.WriteIn); w != "" {
+			prompt += DefaultPromptWriteIn
+			log.Printf("LLM write_in: %s (spoken hint %q)", w, tc.Language)
+		}
 		userMsg = cleanupUserMsg(tc, text)
 	}
 	if err != nil {
@@ -364,8 +376,9 @@ func (c llmConfig) processWithIntent(ctx context.Context, text, contextJSON, int
 	if brk, ok := transcript.ApplySpokenBreakOnly(text, result, tc.Before, tc.After); ok {
 		return brk, nil
 	}
-	// A cleanup that lost a large share of the words did not clean the dictation, it shortened it
-	if c.Prompt == DefaultPromptCleanup && !core.EnhancedAcceptable(text, result) {
+	// A cleanup that lost a large share of the words did not clean the dictation, it shortened it.
+	// With Write in the output is a translation, so a language-neutral length band judges it instead.
+	if c.Prompt == DefaultPromptCleanup && !core.EnhancedAcceptableFor(text, result, contextJSON) {
 		return "", fmt.Errorf("cleanup dropped too many words (%d of %d kept)", len(strings.Fields(result)), len(strings.Fields(text)))
 	}
 	// A spoken "new paragraph" / "new line" ending the dictation becomes a trailing break that
@@ -410,6 +423,9 @@ func cleanupUserMsg(tc transcriptionContext, text string) string {
 	}
 	if core.IsConcreteLanguage(tc.Language) {
 		userMsg += "\n\n(Language: " + tc.Language + ")"
+	}
+	if w := core.NormalizeWriteIn(tc.WriteIn); w != "" {
+		userMsg += "\n(Write in: " + core.WriteInName(w) + ")"
 	}
 	return userMsg
 }

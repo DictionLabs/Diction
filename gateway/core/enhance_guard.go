@@ -167,7 +167,7 @@ func (g *Gateway) writeSplitEnhanceFrames(ctx context.Context, conn *websocket.C
 	case err != nil:
 		log.Printf("ws split enhance: %v", err)
 		ReportEnhanceSkipped(ctx, EnhanceSkipReason(ctx, err))
-	case !EnhancedAcceptable(in.raw, text):
+	case !EnhancedAcceptableFor(in.raw, text, in.contextJSON):
 		log.Printf("ws split enhance: rejected, raw=%d chars enhanced=%d chars", len(in.raw), len(text))
 		ReportEnhanceSkipped(ctx, EnhanceSkipRejected)
 	default:

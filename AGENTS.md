@@ -75,6 +75,7 @@ Content-Type: application/json
 | `vocabulary_judge` | bool | /v1/vocabulary/judge can judge (llm=true, same reach as text_process, and `DICTION_VOCAB_JUDGE` is not `0`). Absent on older images: treat as false |
 | `text_polish` | bool | /v1/text/process accepts `intent=polish` (Fix Text): same condition as text_process. Absent on older images: treat as false (an older gateway would run an unknown intent as cleanup) |
 | `formatting` | bool | the `formatting` context key is honoured on cleanup (llm=true) |
+| `write_in` | bool | the `writeIn` context key is honoured on cleanup (llm=true). Absent on older images: treat as false (an older gateway ignores the key and keeps the spoken language) |
 | `chat` | bool | /v1/chat has a chat backend (see `CHAT_PROVIDER`) and this caller can reach it (same rule as `text_process`) |
 | `preview` | bool | `?preview=cloud` on /v1/audio/stream is answered with `interim` frames on PCM sessions (`DICTION_PREVIEW=chunked`) |
 | `preview_opus` | bool | the same on Opus sessions (`preview` is true and ffmpeg is available to decode the audio as it arrives) |
@@ -186,6 +187,10 @@ context fields (all optional; `context` itself is a JSON *string*, not an object
   clipboard       string    accepted and IGNORED by the cleanup prompt (see note below).
   formatting      bool      opt-out; absent or true = formatting rules on.
   language        string    transcript language, or "auto" to infer.
+  writeIn         string    cleanup only: the language the user chose for the text (a code
+                            like "en", "cs", "zh-hant"). Absent, "", "auto" or anything
+                            that is not a language code = same as spoken. Edit intents and
+                            intent=polish ignore it.
   instruction     string    intent=polish only: the user's Fix Text instruction. Absent or
                             empty = the built-in default (fix spelling, grammar and
                             punctuation only, wording kept).
@@ -445,6 +450,14 @@ byte-for-byte the request earlier releases sent:
 | `Custom words: a, b (also heard as: c)` | the user's My Words list | 50 entries |
 | `Tone: ...` | the user's Tone preset and About You description, merged | none |
 | `(Language: xx)` | the transcript's language, when concrete | — |
+| `(Write in: English)` | the `writeIn` context key, as the language's English name, when set | — |
+
+**Write in:** when the context carries `writeIn`, the user chose the language their dictation
+is written in. The cleanup call then gets a `(Write in: X)` line after the language hint, and the
+prompt (built-in or your `LLM_PROMPT`) is followed by: *"A "(Write in: X)" line may follow the transcript: the speaker chose to have the text written in X. Then write the whole output in X: translate faithfully if they spoke another language, keeping every point, the meaning, names, numbers and their tone, adding, summarising and answering nothing; if they already spoke X, just clean it up. This overrides never translating, and the Language line then only says what was spoken. A Tone is applied in X."* Because the output
+is a translation, the word-keep check (at least 75 % of the words) is replaced for these requests
+by a length check: the output's UTF-8 bytes must be 25 %–300 % of the transcript's. Without
+`writeIn` nothing changes.
 
 **What it deliberately does NOT send, and why you should not add it.** The client also supplies
 the text around the cursor, the earlier transcripts of the session, and the clipboard. The

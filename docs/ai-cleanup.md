@@ -46,7 +46,8 @@ When speech runs on the phone (or on the Mac) and only the cleanup goes to your 
 Both `LLM_BASE_URL` and `LLM_MODEL` must be set or the feature stays off.
 
 **What the LLM receives.** The cleanup call sends the transcript, followed by the user's My Words
-list, tone and the transcript's language when they are set. It never sends the text around the
+list, tone, the transcript's language and the user's Write in language (the language they chose
+for the text, so a German dictation can come out in English) when they are set. It never sends the text around the
 cursor, earlier dictations or the clipboard, because models tend to return that text as the answer.
 Voice editing sends the text being edited with a `‸` cursor marker. The exact wire format, and what
 a custom prompt has to handle, is in [`AGENTS.md`](../AGENTS.md#what-the-llm-receives).

@@ -79,6 +79,8 @@ func capabilitiesJSON(flags capabilityFlags) json.RawMessage {
 		"vocabulary_judge": flags.textRoutes && flags.vocabJudge,
 		// Fix Text (intent=polish on /v1/text/process): same reach as text_process.
 		"text_polish": flags.textRoutes,
+		// Write in (context key writeIn): cleanup writes the dictation in the chosen language.
+		"write_in": flags.llmEnabled,
 	})
 	return caps
 }

@@ -16,6 +16,7 @@ type CleanupMessage struct {
 	Transcript              string
 	Phone                   []PhoneTranscript
 	Language                string
+	WriteIn                 string // Write in code, "" = same as spoken; the block names the language
 	Before, After, Selected string
 	InputTraitsJSON         string
 	Session                 []string
@@ -47,6 +48,9 @@ func BuildCleanupUserMessage(m CleanupMessage) (string, CleanupMessageStats) {
 	writeTranscriptBlocks(&sb, m)
 	if IsConcreteLanguage(m.Language) {
 		writeBlock(&sb, "\n<language>", m.Language, "</language>")
+	}
+	if code := NormalizeWriteIn(m.WriteIn); code != "" {
+		writeBlock(&sb, "\n<write_in>", WriteInName(code), "</write_in>")
 	}
 	if m.Before != "" || m.After != "" {
 		writeBlock(&sb, "\n<context>", m.Before+"‸"+m.After, "</context>")
