@@ -35,6 +35,7 @@ See `AGENTS.md` for the full wire format.
 | `LLM_PROMPT_FORMATTING` | No | Appended to `LLM_PROMPT` when the client requests formatting. Defaults to the built-in formatting rules. |
 | `LLM_PROMPT_SUMMARY` | No | System prompt for `/v1/text/summarize`. Defaults to the built-in summary prompt. |
 | `LLM_PROMPT_VOCAB_JUDGE` | No | System prompt for `/v1/vocabulary/judge`. String or a file path starting with `/`. Defaults to the built-in prompt (printed in `AGENTS.md`). |
+| `LLM_PROMPT_POLISH` | No | System prompt for Fix Text (`/v1/text/process?intent=polish`, one tap in the keyboard fixes typed text). String or a file path starting with `/`. Defaults to the built-in prompt (printed in `AGENTS.md`). |
 | `DICTION_VOCAB_JUDGE` | No | Set to `0` to turn `/v1/vocabulary/judge` off. Default on. |
 | `TEXT_ROUTES_OPEN` | No | Set to `true` to open `/v1/text/process`, `/v1/text/suggest` and `/v1/text/summarize` to every caller. Default `false`: they return 403, except to paired devices. Not needed with `DICTION_GATEWAY_AUTH=required`. |
 | `DICTION_ENHANCE_TIMEOUT_MS` | No | How long the cleanup pass may run **while the user is waiting** — `/v1/audio/transcriptions`, and `/v1/audio/stream` on voice-edit intents. Default `20000` (20s), sized for a local model on CPU. On timeout the raw transcript is returned, so nothing is ever lost. Set `0` for no limit. |

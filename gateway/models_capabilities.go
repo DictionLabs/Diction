@@ -77,6 +77,8 @@ func capabilitiesJSON(flags capabilityFlags) json.RawMessage {
 		"chat":         flags.chat,
 		// Same reach as text_process: an LLM, and routes this caller may use.
 		"vocabulary_judge": flags.textRoutes && flags.vocabJudge,
+		// Fix Text (intent=polish on /v1/text/process): same reach as text_process.
+		"text_polish": flags.textRoutes,
 	})
 	return caps
 }

@@ -49,6 +49,7 @@ services:
       # LLM_PROMPT_EDIT: "You are a text editor. Apply the user's spoken instruction to the text. Return only the edited result, nothing else."
       # LLM_PROMPT_EDIT_SELECTED: "You are a text editor. Apply the user's spoken instruction to the selected portion of text. Return only the edited selection, nothing else."
       # LLM_PROMPT_VOCAB_JUDGE: "/path/to/judge-prompt.txt"  # system prompt for /v1/vocabulary/judge (defaults to the built-in one)
+      # LLM_PROMPT_POLISH: "/path/to/fix-text-prompt.txt"  # system prompt for Fix Text, /v1/text/process?intent=polish (defaults to the built-in one)
       # LLM_PROMPT_SUGGEST: "Suggest 2-3 concise alternative phrasings or corrections for the selected text. Return a JSON array of strings only, no explanation."
       # --- Text routes (required when LLM is configured and AUTH_ENABLED=false) ---
       # TEXT_ROUTES_OPEN: "true"

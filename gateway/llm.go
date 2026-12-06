@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/DictionLabs/Diction/gateway/core"
+	"github.com/DictionLabs/Diction/gateway/core/textpolish"
 	"github.com/DictionLabs/Diction/gateway/core/transcript"
 	"github.com/DictionLabs/Diction/gateway/core/vocabjudge"
 )
@@ -39,6 +40,7 @@ type llmConfig struct {
 	PromptFormatting   string
 	PromptSummary      string
 	PromptVocabJudge   string
+	PromptPolish       string
 }
 
 // Output budget for every LLM call (processWithPrompt)
@@ -113,6 +115,7 @@ func llmConfigFromEnv() llmConfig {
 	promptFormatting := loadPromptEnv("LLM_PROMPT_FORMATTING", DefaultPromptFormatting)
 	promptSummary := loadPromptEnv("LLM_PROMPT_SUMMARY", DefaultPromptSummary)
 	promptVocabJudge := loadPromptEnv("LLM_PROMPT_VOCAB_JUDGE", vocabjudge.DefaultSystemPrompt)
+	promptPolish := loadPromptEnv("LLM_PROMPT_POLISH", textpolish.SystemPrompt)
 
 	return llmConfig{
 		Enabled:            enabled,
@@ -127,6 +130,7 @@ func llmConfigFromEnv() llmConfig {
 		PromptFormatting:   promptFormatting,
 		PromptSummary:      promptSummary,
 		PromptVocabJudge:   promptVocabJudge,
+		PromptPolish:       promptPolish,
 	}
 }
 
@@ -310,6 +314,8 @@ type transcriptionContext struct {
 	Formatting *bool `json:"formatting,omitempty"`
 	// Language is a hint for the cleanup prompt
 	Language string `json:"language,omitempty"`
+	// Instruction is Fix Text's prompt (intent=polish); "" means the Default.
+	Instruction string `json:"instruction,omitempty"`
 }
 
 func (tc transcriptionContext) formattingEnabled() bool {

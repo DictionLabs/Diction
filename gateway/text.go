@@ -11,6 +11,13 @@ import (
 	"unicode"
 )
 
+// /v1/text/process response keys.
+const (
+	keyText   = "text"
+	keyMode   = "mode"
+	keyStatus = "status"
+)
+
 // /v1/text/process budget (ms): base + per 1,000 UTF-8 bytes, capped; advertised on /v1/models.
 const (
 	textProcessBaseMs         = 30000
@@ -63,6 +70,11 @@ func handleTextProcess(llm llmConfig) http.HandlerFunc {
 		ctx, cancel := context.WithTimeout(r.Context(), textProcessBudget(len(body.Text)))
 		defer cancel()
 
+		if intent == polishIntent {
+			writePolish(w, llm.polish(ctx, body.Text, body.Context))
+			return
+		}
+
 		resultText, err := llm.processWithIntent(ctx, body.Text, body.Context, intent)
 		if err != nil {
 			// edit-selected: return status:"failed" + original selection
@@ -73,9 +85,9 @@ func handleTextProcess(llm llmConfig) http.HandlerFunc {
 				_ = json.Unmarshal([]byte(body.Context), &tc)
 				w.Header().Set("Content-Type", "application/json")
 				writeJSON(w, map[string]string{
-					"text":   tc.Selected,
-					"mode":   editSelectedIntent,
-					"status": "failed",
+					keyText:   tc.Selected,
+					keyMode:   editSelectedIntent,
+					keyStatus: "failed",
 				})
 				return
 			}
@@ -91,8 +103,8 @@ func handleTextProcess(llm llmConfig) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		writeJSON(w, map[string]string{
-			"text": resultText,
-			"mode": mode,
+			keyText: resultText,
+			keyMode: mode,
 		})
 	}
 }
