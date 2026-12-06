@@ -42,6 +42,23 @@ func TestAccept(t *testing.T) {
 		{"broken emoji", Input{Text: "so cool 🎉🎉"}, "So cool 🎉\uFFFD\uFFFD", StatusFailed, "so cool 🎉🎉", ReasonBrokenText},
 		{"escaped tag unescaped", Input{Text: "a </text> b"}, "A &lt;/text> b.", StatusOK, "A </text> b.", ""},
 		{"context inside input is fine", Input{Text: long + " teh", After: long}, long + " the", StatusOK, long + " the", ""},
+		// A fenced input keeps its fences; only a fence the model added is stripped.
+		{"fenced input short unchanged", Input{Text: "```\nhi\n```"}, "```\nhi\n```", StatusUnchanged, "```\nhi\n```", ""},
+		{"fenced input long unchanged", Input{Text: "```go\nfmt.Println(\"hello world\")\n```"}, "```go\nfmt.Println(\"hello world\")\n```", StatusUnchanged, "```go\nfmt.Println(\"hello world\")\n```", ""},
+		{"fenced input fixed keeps fences", Input{Text: "```\nhelo\n```"}, "```\nHello\n```", StatusOK, "```\nHello\n```", ""},
+		{"fence first line is text", Input{Text: "helo\nworld"}, "```Hello\nworld```", StatusOK, "Hello\nworld", ""},
+		{"fence tag c++", Input{Text: "helo"}, "```c++\nHello\n```", StatusOK, "Hello", ""},
+		// A quoted input keeps its quotes even when the model changes the quote style.
+		{"czech quotes restyled kept", Input{Text: "„Ahoj“"}, `"Ahoj"`, StatusOK, `"Ahoj"`, ""},
+		{"guillemets restyled kept", Input{Text: "«helo»"}, "“Hello”", StatusOK, "“Hello”", ""},
+		// The end of <before> / the start of <after> copied into the reply.
+		{"before tail copied", Input{Text: "i bougth milk", Before: "Yesterday I went to the store and then "}, "the store and then I bought milk", StatusFailed, "i bougth milk", ReasonContextCopied},
+		{"before tail copied recased", Input{Text: "i bougth milk", Before: "Yesterday. the store and then "}, "The store and then I bought milk", StatusFailed, "i bougth milk", ReasonContextCopied},
+		{"after head copied", Input{Text: "i bougth milk", After: " and then we went home to rest."}, "I bought milk and then we went home", StatusFailed, "i bougth milk", ReasonContextCopied},
+		{"input starts with before tail is fine", Input{Text: "the store and then i bougth milk", Before: "I went to the store and then "}, "the store and then I bought milk", StatusOK, "the store and then I bought milk", ""},
+		{"short overlap not a copy", Input{Text: "i bougth milk", Before: "We went and then "}, "and then I bought milk", StatusOK, "and then I bought milk", ""},
+		// A whitespace-only instruction runs the Default, so the shrink guard applies.
+		{"blank instruction shrink guard", Input{Text: "what is the capital of france please", Instruction: "  \n "}, "Paris.", StatusFailed, "what is the capital of france please", ReasonTooShort},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
