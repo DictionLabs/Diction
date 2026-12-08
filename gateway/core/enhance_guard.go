@@ -135,6 +135,9 @@ type EnhancedFrame struct {
 
 const splitEnhanceWriteTimeout = 2 * time.Second
 
+// SetCustomCleanupPrompt: a custom LLM_PROMPT skips the word-keep guard, as the inline path does.
+func (g *Gateway) SetCustomCleanupPrompt(custom bool) { g.customCleanupPrompt = custom }
+
 type splitEnhanceInput struct {
 	raw         string
 	contextJSON string
@@ -167,7 +170,7 @@ func (g *Gateway) writeSplitEnhanceFrames(ctx context.Context, conn *websocket.C
 	case err != nil:
 		log.Printf("ws split enhance: %v", err)
 		ReportEnhanceSkipped(ctx, EnhanceSkipReason(ctx, err))
-	case !EnhancedAcceptableFor(in.raw, text, in.contextJSON):
+	case !g.customCleanupPrompt && !EnhancedAcceptableFor(in.raw, text, in.contextJSON):
 		log.Printf("ws split enhance: rejected, raw=%d chars enhanced=%d chars", len(in.raw), len(text))
 		ReportEnhanceSkipped(ctx, EnhanceSkipRejected)
 	default:

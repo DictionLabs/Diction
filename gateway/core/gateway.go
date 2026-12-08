@@ -74,6 +74,8 @@ type Gateway struct {
 
 	live LiveConfig
 
+	customCleanupPrompt bool
+
 	OnTranscription func(ctx context.Context, model string, whisperMs int64, chars int, durationMs int64, enhance, e2e bool)
 
 	OnAudioReceived func(ctx context.Context, durationMs int64)
