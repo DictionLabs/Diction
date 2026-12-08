@@ -142,3 +142,38 @@ func TestStreamWiring_WithoutSplitParamStaysSingleFrame(t *testing.T) {
 		t.Errorf("the single frame must already be enhanced, got %q", only.Text)
 	}
 }
+
+// enhancedFrame decodes the second split frame.
+func enhancedFrame(t *testing.T, frames []string) (text, status string) {
+	t.Helper()
+	if len(frames) != 2 {
+		t.Fatalf("expected 2 frames (raw then enhanced), got %d: %q", len(frames), frames)
+	}
+	var enh struct {
+		Text   string `json:"text"`
+		Status string `json:"status"`
+	}
+	if err := json.Unmarshal([]byte(frames[1]), &enh); err != nil {
+		t.Fatalf("frame 1 not JSON: %v (%s)", err, frames[1])
+	}
+	return enh.Text, enh.Status
+}
+
+// A custom LLM_PROMPT may shorten on purpose (resolved self-correction): the split path keeps it.
+func TestStreamWiring_SplitEnhanceCustomPromptKeepsShortenedCleanup(t *testing.T) {
+	t.Setenv("LLM_PROMPT", "Clean up the dictation and keep only the final version of self-corrections.")
+	mux := splitWiringMux(t, "Well, let's meet on Wednesday. No, on Thursday.", "Let's meet on Thursday.")
+	text, status := enhancedFrame(t, streamFrames(t, mux, "enhance=true&split_enhance=true"))
+	if status == "failed" || text != "Let's meet on Thursday." {
+		t.Errorf("custom prompt cleanup must be delivered, got text=%q status=%q", text, status)
+	}
+}
+
+// With the default prompt the word-keep guard still rejects a cleanup that drops too many words.
+func TestStreamWiring_SplitEnhanceDefaultPromptStillGuarded(t *testing.T) {
+	mux := splitWiringMux(t, "Well, let's meet on Wednesday. No, on Thursday.", "Let's meet on Thursday.")
+	text, status := enhancedFrame(t, streamFrames(t, mux, "enhance=true&split_enhance=true"))
+	if status != "failed" || text != "" {
+		t.Errorf("default prompt cleanup that drops too many words must be rejected, got text=%q status=%q", text, status)
+	}
+}

@@ -181,6 +181,7 @@ func buildMux() (http.Handler, string, error) {
 	})
 
 	llm := llmConfigFromEnv()
+	gw.SetCustomCleanupPrompt(llm.Prompt != DefaultPromptCleanup)
 	textRoutesOpen := core.EnvBoolOrDefault("TEXT_ROUTES_OPEN", false)
 	enhanceTimeoutMs := core.EnvIntOrDefault("DICTION_ENHANCE_TIMEOUT_MS", defaultEnhanceTimeoutMs)
 	liveEnhanceTimeoutMs := core.EnvIntOrDefault("DICTION_LIVE_ENHANCE_TIMEOUT_MS", defaultLiveEnhanceTimeoutMs)

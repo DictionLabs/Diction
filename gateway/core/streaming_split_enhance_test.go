@@ -18,6 +18,7 @@ func startSplitServer(
 	t *testing.T,
 	transcript string,
 	inline, postDelivery func(context.Context, string, string, string) (string, string, error),
+	opts ...func(*Gateway),
 ) *httptest.Server {
 	t.Helper()
 
@@ -33,6 +34,9 @@ func startSplitServer(
 		maxBodySize:  10 * 1024 * 1024,
 	}
 	g.health.set("small", true)
+	for _, opt := range opts {
+		opt(g)
+	}
 
 	srv := httptest.NewServer(trackHandler(g.StreamingHandlerWithSplitEnhance(inline, postDelivery)))
 	t.Cleanup(srv.Close)
@@ -293,5 +297,39 @@ func TestSplitEnhance_ReportsTranscriptionExactlyOnce(t *testing.T) {
 
 	if got := calls.Load(); got != 1 {
 		t.Errorf("OnTranscription called %d times, want exactly 1", got)
+	}
+}
+
+func splitEnhancedFrame(t *testing.T, frames []string) EnhancedFrame {
+	t.Helper()
+	if len(frames) != 2 {
+		t.Fatalf("want 2 frames (raw, enhanced), got %d: %v", len(frames), frames)
+	}
+	var enhanced EnhancedFrame
+	if err := json.Unmarshal([]byte(frames[1]), &enhanced); err != nil {
+		t.Fatalf("decode enhanced: %v", err)
+	}
+	return enhanced
+}
+
+// A custom LLM_PROMPT may shorten on purpose (a resolved self-correction): the split path keeps it.
+func TestSplitEnhance_CustomPromptKeepsShortenedCleanup(t *testing.T) {
+	srv := startSplitServer(t, "well lets meet on wednesday no on thursday",
+		echoEnhance("unused inline"), echoEnhance("Let's meet on Thursday."), func(g *Gateway) { g.SetCustomCleanupPrompt(true) })
+
+	got := splitEnhancedFrame(t, dialAndFinish(t, srv, "model=small&language=en&enhance=true&split_enhance=true"))
+	if got.Status == statusFailed || got.Text != "Let's meet on Thursday." {
+		t.Errorf("custom prompt cleanup must be delivered, got %+v", got)
+	}
+}
+
+// The default cleanup prompt keeps the word-keep guard: the same shortened cleanup is rejected.
+func TestSplitEnhance_DefaultPromptStillGuarded(t *testing.T) {
+	srv := startSplitServer(t, "well lets meet on wednesday no on thursday",
+		echoEnhance("unused inline"), echoEnhance("Let's meet on Thursday."))
+
+	got := splitEnhancedFrame(t, dialAndFinish(t, srv, "model=small&language=en&enhance=true&split_enhance=true"))
+	if got.Status != statusFailed || got.Text != "" {
+		t.Errorf("default prompt cleanup that drops too many words must be rejected, got %+v", got)
 	}
 }
