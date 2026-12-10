@@ -64,8 +64,7 @@ const (
 		"never part of what you return. " +
 		"A Tone changes the style, never the language, unless it explicitly says to write or translate into a named language. " +
 		"Return only the corrected transcript, nothing else."
-	// DefaultPromptWriteIn is appended to the cleanup prompt only when the dictation carries Write in
-	// (context key "writeIn"): the language the user chose for the text, translating if needed.
+	// DefaultPromptWriteIn is appended to cleanup when the context carries "writeIn" (target language).
 	DefaultPromptWriteIn = " A \"(Write in: X)\" line may follow the transcript: the speaker chose to have the text written in X. " +
 		"Then write the whole output in X: translate faithfully if they spoke another language, keeping every point, " +
 		"the meaning, names, numbers and their tone, adding, summarising and answering nothing; if they already spoke X, just clean it up. " +
@@ -376,8 +375,7 @@ func (c llmConfig) processWithIntent(ctx context.Context, text, contextJSON, int
 	if brk, ok := transcript.ApplySpokenBreakOnly(text, result, tc.Before, tc.After); ok {
 		return brk, nil
 	}
-	// A cleanup that lost a large share of the words did not clean the dictation, it shortened it.
-	// With Write in the output is a translation, so a language-neutral length band judges it instead.
+	// Default prompt only: too few words kept means shortened; Write in uses a length band instead.
 	if c.Prompt == DefaultPromptCleanup && !core.EnhancedAcceptableFor(text, result, contextJSON) {
 		return "", fmt.Errorf("cleanup dropped too many words (%d of %d kept)", len(strings.Fields(result)), len(strings.Fields(text)))
 	}

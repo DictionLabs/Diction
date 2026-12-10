@@ -15,7 +15,7 @@ func vocabJudgeEnabled() bool {
 	return core.EnvBoolOrDefault("DICTION_VOCAB_JUDGE", true)
 }
 
-// vocabJudgeCompleter runs one judge call on the operator's LLM; only the status code leaves on error.
+// vocabJudgeCompleter runs one judge call on the operator's LLM; errors carry only the status code.
 func (c llmConfig) vocabJudgeCompleter() vocabjudge.Completer {
 	return func(ctx context.Context, system, user string, maxTokens int) (string, error) {
 		out, err := c.callLLM(ctx, system, user, maxTokens)
@@ -27,7 +27,7 @@ func (c llmConfig) vocabJudgeCompleter() vocabjudge.Completer {
 	}
 }
 
-// vocabJudgeHandler serves POST /v1/vocabulary/judge; without an LLM it answers 503 llm_not_configured.
+// vocabJudgeHandler serves POST /v1/vocabulary/judge; no LLM means 503 llm_not_configured.
 func vocabJudgeHandler(llm llmConfig) http.HandlerFunc {
 	return vocabjudge.Handler(vocabjudge.HandlerConfig{
 		Enabled:  func() bool { return llm.Enabled },
