@@ -406,7 +406,7 @@ func TestMatchVocabulary_SameShapeMishearingStillShortlisted(t *testing.T) {
 
 func TestSyllableCount(t *testing.T) {
 	for word, want := range map[string]int{
-		"diction": 2, "dictations": 3, "ditching": 2, "Machala": 3, "Kubernetes": 4, "Andrea": 2,
+		"diction": 2, "dictations": 3, "ditching": 2, "Banana": 3, "Kubernetes": 4, "Andrea": 2,
 	} {
 		if got := syllableCount(word); got != want {
 			t.Errorf("syllableCount(%q) = %d, want %d", word, got, want)
