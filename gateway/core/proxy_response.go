@@ -28,6 +28,9 @@ func addOptionalFields(result map[string]any, mode, status string, autoEdit bool
 	}
 }
 
+// errSourceE2E tags ErrorEvents raised by the end-to-end encryption path.
+const errSourceE2E = "e2e"
+
 func writeEncryptedResponse(resp *http.Response, transcript, mode, status, e2eClientKey string, autoEdit bool) bool {
 	ct, pk, err := EncryptTranscript(transcript, e2eClientKey)
 	if err == nil {
@@ -41,7 +44,7 @@ func writeEncryptedResponse(resp *http.Response, transcript, mode, status, e2eCl
 	}
 	log.Printf("e2e encrypt error: %v", err)
 	reportError(resp.Request.Context(), ErrorEvent{
-		Source:     "e2e",
+		Source:     errSourceE2E,
 		Kind:       "e2e_encrypt",
 		Endpoint:   routeTranscriptions,
 		HTTPStatus: resp.StatusCode,
@@ -51,6 +54,9 @@ func writeEncryptedResponse(resp *http.Response, transcript, mode, status, e2eCl
 }
 
 func writeTranscriptionResponse(resp *http.Response, transcript, mode, status, responseFormat, e2eClientKey string, autoEdit bool) {
+	if resp.Request != nil {
+		DictationTapFrom(resp.Request.Context()).SetFinal(transcript, mode, status, nil)
+	}
 	if responseFormat == formatText {
 		resp.Header.Set("Content-Type", "text/plain; charset=utf-8")
 		setResponseBody(resp, []byte(transcript))

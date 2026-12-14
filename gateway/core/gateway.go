@@ -85,6 +85,9 @@ type Gateway struct {
 	OnAutoDetect func(ctx context.Context, tier, lang string)
 
 	OnStreamingCodec func(ctx context.Context, codec string, negotiation string)
+
+	// OnAudioWire reports the sniffed codec and audio bytes received so far; the last call wins.
+	OnAudioWire func(ctx context.Context, codec string, bytes int64)
 }
 
 func NewGateway(cfg Config) *Gateway {

@@ -327,7 +327,7 @@ func TestModelsHandler_TextCapabilities(t *testing.T) {
 			"llm": llm, "text_process": llm, "text_suggest": llm,
 			"pairing": false, "key_rotation": false,
 			"preview": false, "preview_opus": false,
-			"chat": false,
+			"chat": false, "vocabulary_judge": llm, "text_polish": llm, "write_in": llm,
 		}
 		if len(resp.Capabilities) != len(want) {
 			t.Errorf("llm=%v: capabilities = %v, want exactly %v", llm, resp.Capabilities, want)
@@ -432,5 +432,25 @@ func TestModelsHandler_ChatCapability(t *testing.T) {
 		if resp.Capabilities["llm"] {
 			t.Errorf("chat=%v must not light llm", chat)
 		}
+	}
+}
+
+func TestModelsHandler_VocabularyJudgeKillSwitch(t *testing.T) {
+	t.Setenv("DICTION_VOCAB_JUDGE", "0")
+	g := testGateway()
+	g.llmEnabled = true
+	rr := httptest.NewRecorder()
+	g.ModelsHandler()(rr, httptest.NewRequest(http.MethodGet, "/v1/models", nil))
+	var resp struct {
+		Capabilities map[string]bool `json:"capabilities"`
+	}
+	if err := json.NewDecoder(rr.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := resp.Capabilities["vocabulary_judge"]; !ok || v {
+		t.Fatalf("kill switch must advertise false, got %v present=%v", v, ok)
+	}
+	if !resp.Capabilities["llm"] {
+		t.Fatal("kill switch must not affect other capabilities")
 	}
 }

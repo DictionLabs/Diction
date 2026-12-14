@@ -121,7 +121,7 @@ type phoneFrame struct {
 	text  string
 }
 
-func dialMerge(t *testing.T, srv *httptest.Server, query string, frames []phoneFrame) ([]string, time.Time, time.Time) {
+func dialMerge(t *testing.T, srv *httptest.Server, query string, frames []phoneFrame, contextJSON ...string) ([]string, time.Time, time.Time) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -130,6 +130,11 @@ func dialMerge(t *testing.T, srv *httptest.Server, query string, frames []phoneF
 		t.Fatalf("dial: %v", err)
 	}
 	defer conn.CloseNow()
+	for _, c := range contextJSON {
+		if err := conn.Write(ctx, websocket.MessageText, []byte(c)); err != nil {
+			t.Fatalf("write context: %v", err)
+		}
+	}
 	if err := conn.Write(ctx, websocket.MessageBinary, make([]byte, 3200)); err != nil {
 		t.Fatalf("write audio: %v", err)
 	}

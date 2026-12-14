@@ -31,6 +31,15 @@ type MultipartRewriteOpts struct {
 
 	CustomWordsJSON string
 	Ctx             context.Context
+
+	// Wire, when set, is filled with what the upload looked like before any conversion.
+	Wire *AudioWire
+}
+
+// AudioWire describes received audio: the sniffed codec and the payload size.
+type AudioWire struct {
+	Codec string
+	Bytes int64
 }
 
 type multipartRewriter struct {
@@ -108,6 +117,11 @@ func (rw *multipartRewriter) copyFile(part *multipart.Part) error {
 		return fmt.Errorf("read audio: %w", err)
 	}
 
+	if rw.opts.Wire != nil {
+		rw.opts.Wire.Codec = WireAudioCodec(audioData, "")
+		rw.opts.Wire.Bytes = int64(len(audioData))
+	}
+
 	if rw.opts.ConvertToWAV {
 		audioData, err = convertToWAVBytesCtx(rw.opts.Ctx, audioData, filename)
 		if err != nil {
@@ -116,7 +130,7 @@ func (rw *multipartRewriter) copyFile(part *multipart.Part) error {
 		filename = fileNameWav
 	}
 
-	rw.audioDurationMs = ParseWAVDurationMs(audioData)
+	rw.audioDurationMs = ParseAudioDurationMs(audioData)
 
 	partHeader := make(textproto.MIMEHeader)
 	partHeader.Set("Content-Disposition", fmt.Sprintf(`form-data; name="file"; filename="%s"`, escapeFilename(filename)))

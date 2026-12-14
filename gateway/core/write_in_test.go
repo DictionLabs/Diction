@@ -101,3 +101,28 @@ func TestCleanupMessage_WriteInBlock(t *testing.T) {
 		t.Errorf("a malformed Write in must not reach the prompt: %q", got)
 	}
 }
+
+func TestMerge_WriteIn_SkipsMergeCleansCloud(t *testing.T) {
+	srv, rig := startMergeServer(t, "cloud text", 0, nil, false)
+	frames, _, _ := dialMerge(t, srv, mergeQuery+"&phones=nemotron", []phoneFrame{{0, "nemotron", "nemo text"}},
+		`{"writeIn":"en"}`)
+	r := oneResult(t, frames)
+	if r.Text != "cleaned:cloud text" || r.Mode != "transcribe" {
+		t.Errorf("result = %+v, want plain cleanup of the cloud transcript", r)
+	}
+	if len(rig.merges()) != 0 {
+		t.Errorf("Write in must skip the merge, got %v", rig.merges())
+	}
+	if len(rig.mergedSeen) != 1 || rig.mergedSeen[0] {
+		t.Errorf("OnMerged = %v, want [false]", rig.mergedSeen)
+	}
+}
+
+func TestMerge_NoWriteIn_StillMerges(t *testing.T) {
+	srv, rig := startMergeServer(t, "cloud text", 0, nil, false)
+	frames, _, _ := dialMerge(t, srv, mergeQuery+"&phones=nemotron", []phoneFrame{{0, "nemotron", "nemo text"}},
+		`{"tone":"casual"}`)
+	if r := oneResult(t, frames); r.Text != "merged:cloud text" || len(rig.merges()) != 1 {
+		t.Errorf("result = %+v merges = %v, want the merge", r, rig.merges())
+	}
+}

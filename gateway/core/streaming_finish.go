@@ -168,6 +168,10 @@ func (s *streamSession) transcribe() bool {
 	if sttErr != nil && !s.retryAfterFailure(sttErr) {
 		return false
 	}
+	if collapsed := collapsePhraseLoops(s.text); collapsed != s.text {
+		log.Printf("stt: multi-word repetition loop collapsed (%d→%d chars)", len(s.text), len(collapsed))
+		s.text = collapsed
+	}
 	s.sttDoneAt = time.Now()
 	s.ctx = WithSTTBoosted(s.ctx, customWordsFor(s.backend, s.customWordsJSON) != "")
 	return true

@@ -374,3 +374,42 @@ func TestCustomWordLine(t *testing.T) {
 		}
 	}
 }
+
+func TestMatchVocabulary_DifferentRealWordNotShortlisted(t *testing.T) {
+	forms := [][]string{entry("Diction"), entry("Ozempic"), entry("Kristýna")}
+	for _, transcript := range []string{
+		"It works, but the dictations I'm getting back are still slow.",
+		"This amounts to a few more dictations holding a phone.",
+		"The two Ozempics were delivered on Monday.",
+		"Kristýna's car is parked outside.",
+	} {
+		for _, m := range MatchVocabulary(transcript, forms, DefaultVocabularyShortlist) {
+			if m.Heard != "" {
+				t.Errorf("%q: %s offered for %q", transcript, forms[m.Index][0], m.Heard)
+			}
+		}
+	}
+}
+
+func TestMatchVocabulary_SameShapeMishearingStillShortlisted(t *testing.T) {
+	forms := [][]string{entry("Diction")}
+	got := MatchVocabulary("I typed it with dikshon on my phone.", forms, DefaultVocabularyShortlist)
+	if len(got) != 1 || got[0].Heard != "dikshon" {
+		t.Errorf("got %+v, want Diction heard as dikshon", got)
+	}
+	forms = [][]string{entry("Diction", "dictations")}
+	got = MatchVocabulary("the dictations keyboard", forms, DefaultVocabularyShortlist)
+	if len(got) != 1 || got[0].Heard != "dictations" {
+		t.Errorf("taught variant: got %+v, want Diction heard as dictations", got)
+	}
+}
+
+func TestSyllableCount(t *testing.T) {
+	for word, want := range map[string]int{
+		"diction": 2, "dictations": 3, "ditching": 2, "Machala": 3, "Kubernetes": 4, "Andrea": 2,
+	} {
+		if got := syllableCount(word); got != want {
+			t.Errorf("syllableCount(%q) = %d, want %d", word, got, want)
+		}
+	}
+}

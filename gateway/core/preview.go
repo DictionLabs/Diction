@@ -22,8 +22,9 @@ var OnPreviewRelay func(ctx context.Context, outcome string)
 const previewInterimWriteTimeout = 100 * time.Millisecond
 
 type interimFrame struct {
-	Type string `json:"type"`
-	Text string `json:"text"`
+	Type string       `json:"type"`
+	Text string       `json:"text"`
+	E2E  *e2eEnvelope `json:"e2e,omitempty"`
 }
 
 type previewPump struct {
@@ -32,14 +33,14 @@ type previewPump struct {
 	stopped    bool
 }
 
-func startPreviewPump(ctx context.Context, conn *websocket.Conn, language string) *previewPump {
+func startPreviewPump(ctx context.Context, conn *websocket.Conn, language, e2eKey string) *previewPump {
 	if PreviewRelay == nil {
 		return nil
 	}
-	return startPreviewPumpWith(ctx, conn, PreviewRelay(ctx, language))
+	return startPreviewPumpWith(ctx, conn, PreviewRelay(ctx, language), e2eKey)
 }
 
-func startPreviewPumpWith(ctx context.Context, conn *websocket.Conn, sess PreviewSession) *previewPump {
+func startPreviewPumpWith(ctx context.Context, conn *websocket.Conn, sess PreviewSession, e2eKey string) *previewPump {
 	if sess == nil {
 		return nil
 	}
@@ -51,7 +52,8 @@ func startPreviewPumpWith(ctx context.Context, conn *websocket.Conn, sess Previe
 			if writeFailed {
 				continue
 			}
-			payload, err := json.Marshal(interimFrame{Type: "interim", Text: text})
+			sealedText, sealed := sealText(ctx, text, e2eKey)
+			payload, err := json.Marshal(interimFrame{Type: "interim", Text: sealedText, E2E: sealed})
 			if err != nil {
 				continue
 			}

@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"crypto/ecdh"
 	"errors"
 	"fmt"
 	"net/http"
@@ -44,6 +45,8 @@ type sgScenario struct {
 	client       func(c sgClient)
 	// backendLine filters and rewrites the logged backend requests; nil keeps them all.
 	backendLine func(line string) (string, bool)
+	// e2eKey, when set, sends X-Diction-E2E on the upgrade and opens sealed frames in the log.
+	e2eKey *ecdh.PrivateKey
 }
 
 func sgOKBackend(text string) []goldBackend {
@@ -142,6 +145,12 @@ func runStreamScenario(t *testing.T, sc sgScenario, factory func(g *Gateway, inl
 		if sc.offerOpus {
 			opts = &websocket.DialOptions{Subprotocols: []string{opusSubprotocol}}
 		}
+		if sc.e2eKey != nil {
+			if opts == nil {
+				opts = &websocket.DialOptions{}
+			}
+			opts.HTTPHeader = http.Header{"X-Diction-E2E": []string{testE2EPub(sc.e2eKey)}}
+		}
 		conn, resp, err := websocket.Dial(ctx, wsURL(srv, sc.query), opts)
 		if resp != nil {
 			var keys []string
@@ -174,9 +183,12 @@ func runStreamScenario(t *testing.T, sc sgScenario, factory func(g *Gateway, inl
 				if typ == websocket.MessageText && strings.Contains(string(data), `"type":"interim"`) {
 					continue
 				}
-				if typ == websocket.MessageText {
+				switch {
+				case typ == websocket.MessageText && sc.e2eKey != nil:
+					fmt.Fprintf(&sb, "frame text %s\n", testOpenFrame(t, sc.e2eKey, data))
+				case typ == websocket.MessageText:
 					fmt.Fprintf(&sb, "frame text %s\n", data)
-				} else {
+				default:
 					fmt.Fprintf(&sb, "frame binary len=%d\n", len(data))
 				}
 			}

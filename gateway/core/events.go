@@ -42,6 +42,7 @@ type ErrorEvent struct {
 	ErrorDesc             string
 	OSVersion             string
 	AppBuild              string
+	ComputeUnits          string
 }
 
 var OnError func(ctx context.Context, e ErrorEvent)

@@ -27,14 +27,17 @@ type openaiModel struct {
 }
 
 type capabilities struct {
-	LLM         bool `json:"llm"`
-	TextProcess bool `json:"text_process"`
-	TextSuggest bool `json:"text_suggest"`
-	Pairing     bool `json:"pairing"`
-	KeyRotation bool `json:"key_rotation"`
-	Preview     bool `json:"preview"`
-	PreviewOpus bool `json:"preview_opus"`
-	Chat        bool `json:"chat"`
+	LLM             bool `json:"llm"`
+	TextProcess     bool `json:"text_process"`
+	TextSuggest     bool `json:"text_suggest"`
+	Pairing         bool `json:"pairing"`
+	KeyRotation     bool `json:"key_rotation"`
+	Preview         bool `json:"preview"`
+	PreviewOpus     bool `json:"preview_opus"`
+	Chat            bool `json:"chat"`
+	VocabularyJudge bool `json:"vocabulary_judge"`
+	TextPolish      bool `json:"text_polish"`
+	WriteIn         bool `json:"write_in"`
 }
 
 type modelsResponse struct {
@@ -65,14 +68,17 @@ func (g *Gateway) ModelsHandler() http.HandlerFunc {
 			Data:      g.openaiModels(),
 			Providers: g.providerGroups(),
 			Capabilities: capabilities{
-				LLM:         g.llmEnabled,
-				TextProcess: g.llmEnabled,
-				TextSuggest: g.llmEnabled,
-				Pairing:     g.pairingEnabled,
-				KeyRotation: g.keyRotationEnabled,
-				Preview:     previewPCM,
-				PreviewOpus: previewOpus,
-				Chat:        g.chatEnabled,
+				LLM:             g.llmEnabled,
+				TextProcess:     g.llmEnabled,
+				TextSuggest:     g.llmEnabled,
+				Pairing:         g.pairingEnabled,
+				KeyRotation:     g.keyRotationEnabled,
+				Preview:         previewPCM,
+				PreviewOpus:     previewOpus,
+				Chat:            g.chatEnabled,
+				VocabularyJudge: g.llmEnabled && EnvBoolOrDefault("DICTION_VOCAB_JUDGE", true),
+				TextPolish:      g.llmEnabled,
+				WriteIn:         g.llmEnabled,
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")

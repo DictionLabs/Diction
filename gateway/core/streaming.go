@@ -162,13 +162,17 @@ type streamAction struct {
 	Language string `json:"language,omitempty"`
 	Model    string `json:"model,omitempty"`
 	Text     string `json:"text,omitempty"`
+	// Mic / VP: the app's recording mic and applied voice processing, for a host's DictationTap.
+	Mic string `json:"mic,omitempty"`
+	VP  string `json:"vp,omitempty"`
 }
 
 type streamResult struct {
-	Text     string `json:"text"`
-	Mode     string `json:"mode,omitempty"`
-	Status   string `json:"status,omitempty"`
-	AutoEdit bool   `json:"auto_edit,omitempty"`
+	Text     string       `json:"text"`
+	E2E      *e2eEnvelope `json:"e2e,omitempty"`
+	Mode     string       `json:"mode,omitempty"`
+	Status   string       `json:"status,omitempty"`
+	AutoEdit bool         `json:"auto_edit,omitempty"`
 }
 
 type intentFrame struct {

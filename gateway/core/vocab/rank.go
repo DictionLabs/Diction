@@ -159,6 +159,9 @@ func scoreEntry(i int, entry []string, ngrams []transcriptNgram) (vocabCandidate
 	if strings.EqualFold(heard, strings.TrimSpace(entry[0])) || allOrdinaryWords(heard) {
 		heard = ""
 	}
+	if distance > 0 && !isStoredVariant(hit.text, entry[1:]) && isDifferentWord(hit, entry) {
+		return vocabCandidate{}, false
+	}
 	letters := scan.shortLetters
 	for _, form := range entry {
 		if d := normalizedLevenshtein(letterKey(form), letterKey(hit.text)); d < letters {

@@ -98,6 +98,7 @@ func (s *streamSession) handleText(data []byte) bool {
 		return false
 	}
 	if action.Action == "done" {
+		s.tap.SetMic(action.Mic, action.VP)
 		if action.Language != "" && !s.detectActive {
 			s.language = action.Language
 		}
@@ -114,6 +115,10 @@ func (s *streamSession) handleAudio(data []byte) frameVerdict {
 	s.idleDeadline = time.Now().Add(s.idleTimeout)
 	s.framesRx++
 	s.audioBytesRx += int64(len(data))
+	if s.wireCodec == "" && len(data) > 0 {
+		s.wireCodec = s.sniffWireCodec(data)
+	}
+	s.tap.AddAudio(s.wireCodec, data)
 	if s.audioBytesRx > s.maxPCM {
 		s.out.end(s.ctx, &ErrorEvent{
 			Source:   sourceStreaming,
@@ -129,7 +134,7 @@ func (s *streamSession) handleAudio(data []byte) frameVerdict {
 		s.liveLanguage = s.language
 		s.live = s.g.startLive(s.ctx, s.target, s.backend, s.language, s.upstreamLanguageFor(s.language), s.contextJSON, s.builtinPreview)
 		if s.builtinPreview {
-			s.preview = startPreviewPumpWith(s.ctx, s.conn, livePreview{s.live})
+			s.preview = startPreviewPumpWith(s.ctx, s.conn, livePreview{s.live}, s.e2eClientKey)
 		}
 	}
 
@@ -162,7 +167,7 @@ func (s *streamSession) routeAudio(data []byte) frameVerdict {
 			_, _ = s.live.Write(data)
 		}
 		if s.wantPreview && s.preview == nil && len(data) > 0 {
-			s.preview = startPreviewPump(s.ctx, s.conn, s.language)
+			s.preview = startPreviewPump(s.ctx, s.conn, s.language, s.e2eClientKey)
 			s.wantPreview = false
 		}
 		s.preview.send(data)
@@ -193,4 +198,12 @@ func (s *streamSession) sniffContainer(data []byte) bool {
 		return false
 	}
 	return true
+}
+
+// sniffWireCodec: headerless frames on a PCM socket are PCM; a magic match beats the declared mode.
+func (s *streamSession) sniffWireCodec(first []byte) string {
+	if s.isOpus {
+		return WireAudioCodec(first, "")
+	}
+	return WireAudioCodec(first, CodecPCMRaw)
 }

@@ -1,0 +1,115 @@
+=== e2e_result
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"}} opened="hello world"
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=11 audioMs=100 enhance=false e2e=true
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_empty_result_unsealed
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":""}
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=0 audioMs=100 enhance=false e2e=true
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_enhance_ok
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"},"mode":"transcribe"} opened="clean text"
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="" boosted=false
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_enhance_error_raw_sealed
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"}} opened="raw text"
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="" boosted=false
+hook OnEnhanceSkipped reason=error
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_edit_failed_unsealed
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","mode":"edit","status":"failed"}
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="edit" boosted=false
+hook OnError source=stt kind=stt_post_process reason= endpoint=/v1/audio/stream provider= status=0 inputChars=8 latencySet=true hint="edit intent post-process failed; returning status=failed"
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_auto_edit_intent_plain_result_sealed
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"type":"intent","intent":"edit","source":"auto"}
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"},"mode":"edit","auto_edit":true} opened="edited"
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="edit" boosted=false
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_split_ok
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"}} opened="raw text"
+frame text {"type":"enhanced","e2e":{"ct":"CT","pk":"PK"},"mode":"transcribe"} opened="clean text"
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="" boosted=false
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_split_post_delivery
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"}} opened="raw text"
+frame text {"type":"enhanced","e2e":{"ct":"CT","pk":"PK"},"mode":"m"} opened="post"
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="" boosted=false
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_split_enhance_failed
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"","e2e":{"ct":"CT","pk":"PK"}} opened="raw text"
+frame text {"type":"enhanced","status":"failed"}
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=true
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="" boosted=false
+hook OnEnhanceSkipped reason=error
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]
+=== e2e_kill_switch_off_plaintext
+dial status 101
+dial header X-Diction-Route-Lang: en
+dial header X-Diction-Route-Model: small
+frame text {"text":"clean text","mode":"transcribe"}
+close code=1000 reason=""
+hook OnStreamingCodec codec=pcm negotiation=""
+hook OnAudioReceived ms=100
+hook OnTranscription model=small chars=8 audioMs=100 enhance=true e2e=false
+postProcess text="raw text" ctx="{\"language\":\"en\"}" intent="" boosted=false
+backend small hit 1: POST /v1/audio/transcriptions ct=multipart/form-data auth="" cl=3604 [file name="file" filename="audio.wav" ct="application/octet-stream" len=3244 head="RIFF\xa4\f\x00\x00WAVE"] [language="en"]

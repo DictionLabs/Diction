@@ -49,6 +49,7 @@ type streamSession struct {
 	keepOriginal      bool
 	usePassthrough    bool
 	principal         string
+	e2eClientKey      string
 
 	releaseDecodeSlot func()
 
@@ -58,6 +59,7 @@ type streamSession struct {
 	maxPCM           int64
 	phase            streamReadPhase
 	audioBytesRx     int64
+	wireCodec        string
 	framesRx         int
 	containerFile    string
 	containerSniffed bool
@@ -90,6 +92,8 @@ type streamSession struct {
 	sttMs            int64
 	sttDoneAt        time.Time
 
+	tap *DictationTap
+
 	enhanceEnabled bool
 	intentParam    string
 	isEdit         bool
@@ -107,6 +111,8 @@ func (g *Gateway) newStreamSession(
 		ffmpegStderr: limitedStderrWriter{cap: 4096},
 		maxPCM:       g.maxBodySize,
 		phase:        readAwaitingContext,
+		e2eClientKey: streamE2EKey(r.Context(), r.Header.Get("X-Diction-E2E")),
+		tap:          DictationTapFrom(r.Context()),
 	}
 }
 
@@ -137,6 +143,9 @@ func (s *streamSession) serve() {
 }
 
 func (s *streamSession) finish() {
+	if s.g.OnAudioWire != nil && s.audioBytesRx > 0 {
+		s.g.OnAudioWire(s.r.Context(), s.wireCodec, s.audioBytesRx)
+	}
 	s.out.emit(s.w, s.conn)
 	s.cancel()
 	if s.conn != nil {
@@ -235,7 +244,7 @@ func (s *streamSession) accept() bool {
 
 	s.socketOpenedAt = time.Now()
 	s.conn.SetReadLimit(maxWSMessageBytes)
-	s.ctx, s.cancel = context.WithTimeout(s.r.Context(), streamTimeout)
+	s.ctx, s.cancel = context.WithTimeout(withNoSpeechMark(s.r.Context()), streamTimeout)
 	return true
 }
 
