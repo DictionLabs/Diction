@@ -68,14 +68,19 @@ func (g *Gateway) proxyToBackend(
 	}
 
 	var result struct {
-		Text string `json:"text"`
+		Text     string `json:"text"`
+		SpeechMs *int   `json:"speech_ms"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return "", fmt.Errorf("decode response: %w", err)
 	}
 
+	text := result.Text
 	if whisperPrompt != "" {
-		return stripWhisperPromptEcho(result.Text), nil
+		text = stripWhisperPromptEcho(text)
 	}
-	return result.Text, nil
+	if blankWithoutSpeech(ctx, backend.Name, text, result.SpeechMs) {
+		return "", nil
+	}
+	return text, nil
 }

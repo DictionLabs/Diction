@@ -30,7 +30,7 @@ func EnhancedAcceptable(raw, enhanced string) bool {
 }
 
 const (
-	maxRepeatedPhraseWords = 5
+	maxRepeatedPhraseWords = 12
 
 	repeatedPhraseThreshold = 5
 
@@ -75,6 +75,13 @@ func equalWordRun(a, b []string) bool {
 
 func TranscriptHasLoop(text string) bool {
 	return transcript.HasDegenerateRepetition(text) || hasRepeatedPhrase(text)
+}
+
+func collapsePhraseLoops(text string) string {
+	if !hasRepeatedPhrase(text) {
+		return text
+	}
+	return CollapseRepeatedRuns(text)
 }
 
 func CollapseRepeatedRuns(text string) string {
@@ -127,10 +134,11 @@ func countRunRepeats(norm []string, i, n int) int {
 }
 
 type EnhancedFrame struct {
-	Type   string `json:"type"`
-	Text   string `json:"text,omitempty"`
-	Mode   string `json:"mode,omitempty"`
-	Status string `json:"status,omitempty"`
+	Type   string       `json:"type"`
+	Text   string       `json:"text,omitempty"`
+	E2E    *e2eEnvelope `json:"e2e,omitempty"`
+	Mode   string       `json:"mode,omitempty"`
+	Status string       `json:"status,omitempty"`
 }
 
 const splitEnhanceWriteTimeout = 2 * time.Second
@@ -143,6 +151,8 @@ type splitEnhanceInput struct {
 	contextJSON string
 	intent      string
 	enhance     func(context.Context, string, string, string) (string, string, error)
+	e2eKey      string
+	tap         *DictationTap
 }
 
 func postDeliveryOrInline(
@@ -155,7 +165,9 @@ func postDeliveryOrInline(
 }
 
 func (g *Gateway) writeSplitEnhanceFrames(ctx context.Context, conn *websocket.Conn, in splitEnhanceInput) {
-	raw, _ := json.Marshal(streamResult{Text: in.raw})
+	rawText, rawSealed := sealText(ctx, in.raw, in.e2eKey)
+	raw, _ := json.Marshal(streamResult{Text: rawText, E2E: rawSealed})
+	in.tap.SetFinal(in.raw, "", "", raw)
 	if err := conn.Write(ctx, websocket.MessageText, raw); err != nil {
 		log.Printf("ws write raw final: %v", err)
 		if OnRequestFailed != nil {
@@ -174,15 +186,19 @@ func (g *Gateway) writeSplitEnhanceFrames(ctx context.Context, conn *websocket.C
 		log.Printf("ws split enhance: rejected, raw=%d chars enhanced=%d chars", len(in.raw), len(text))
 		ReportEnhanceSkipped(ctx, EnhanceSkipRejected)
 	default:
-		frame = EnhancedFrame{Type: "enhanced", Text: text, Mode: mode}
+		sealedText, sealed := sealText(ctx, text, in.e2eKey)
+		frame = EnhancedFrame{Type: "enhanced", Text: sealedText, E2E: sealed, Mode: mode}
 	}
 
 	writeCtx, cancel := context.WithTimeout(ctx, splitEnhanceWriteTimeout)
 	defer cancel()
 	if payload, mErr := json.Marshal(frame); mErr != nil {
 		log.Printf("ws split enhance: marshal frame: %v", mErr)
-	} else if wErr := conn.Write(writeCtx, websocket.MessageText, payload); wErr != nil {
-		log.Printf("ws split enhance: write frame: %v", wErr)
+	} else {
+		in.tap.SetEnhanced(text, mode, frame.Status == statusFailed, payload)
+		if wErr := conn.Write(writeCtx, websocket.MessageText, payload); wErr != nil {
+			log.Printf("ws split enhance: write frame: %v", wErr)
+		}
 	}
 	CloseWSWithTimeout(conn, websocket.StatusNormalClosure, "", 2*time.Second)
 }

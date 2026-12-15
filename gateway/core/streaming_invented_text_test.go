@@ -20,7 +20,11 @@ func inventingBackend(t *testing.T, fail func(n int) bool) (*httptest.Server, *i
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"text":"%s"}`, strings.TrimSpace(strings.Repeat("Alpha Bravo Charlie Delta, ", 20)))
+		var words []string
+		for i := 0; i < 80; i++ {
+			words = append(words, fmt.Sprintf("Alpha%d", i))
+		}
+		fmt.Fprintf(w, `{"text":"%s"}`, strings.Join(words, " "))
 	}))
 	t.Cleanup(srv.Close)
 	return srv, &n

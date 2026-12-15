@@ -207,6 +207,12 @@ func (c *transcriptionCall) replyDecodeBusy(logLine, providerName, hint string) 
 	http.Error(c.w, `{"error":"server busy; try again"}`, http.StatusServiceUnavailable)
 }
 
+func (c *transcriptionCall) reportAudioWire(codec string, n int64) {
+	if c.g.OnAudioWire != nil && n > 0 {
+		c.g.OnAudioWire(c.r.Context(), codec, n)
+	}
+}
+
 func (c *transcriptionCall) prepareBody() bool {
 	c.proxyBody = c.body
 	c.proxyContentType = c.contentType
@@ -216,8 +222,11 @@ func (c *transcriptionCall) prepareBody() bool {
 		c.whisperPrompt = buildWhisperPrompt(c.contextJSON)
 		c.customWordsJSON = buildCustomWordsField(c.contextJSON)
 
-		converted, newCT, durationMs, err := rewriteMultipart(c.body, c.boundary,
-			c.rewriteOpts(c.backend, c.detectActive && c.isWhisperTier))
+		opts := c.rewriteOpts(c.backend, c.detectActive && c.isWhisperTier)
+		var wire AudioWire
+		opts.Wire = &wire
+		converted, newCT, durationMs, err := rewriteMultipart(c.body, c.boundary, opts)
+		c.reportAudioWire(wire.Codec, wire.Bytes)
 		if errors.Is(err, errDecodeBusy) {
 			c.replyDecodeBusy(fmt.Sprintf("Audio decode saturated for %s; rejecting request", c.backend.Name),
 				c.backend.Name, "audio decode semaphore saturated")
@@ -241,6 +250,9 @@ func (c *transcriptionCall) prepareBody() bool {
 		c.audioDurationMs = durationMs
 	}
 
+	if c.boundary == "" {
+		c.reportAudioWire(WireAudioCodec(c.body, ""), int64(len(c.body)))
+	}
 	if c.g.OnAudioReceived != nil {
 		c.g.OnAudioReceived(c.r.Context(), c.audioDurationMs)
 	}

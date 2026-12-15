@@ -11,18 +11,21 @@ import (
 
 func (s *streamSession) deliverText() {
 	s.enhanceEnabled = s.query.Get("enhance") == valueTrue
+	s.tap.SetRaw(s.backend.Name, s.language, s.text, s.audioDurationMs)
 	if s.g.OnTranscription != nil {
-		s.g.OnTranscription(s.ctx, s.backend.Name, s.sttMs, len(s.text), s.audioDurationMs, s.enhanceEnabled, false)
+		s.g.OnTranscription(s.ctx, s.backend.Name, s.sttMs, len(s.text), s.audioDurationMs, s.enhanceEnabled, s.e2eClientKey != "")
 	}
 
 	s.resolveIntent()
 	if s.query.Get("split_enhance") == valueTrue && s.inline != nil &&
 		s.enhanceEnabled && s.text != "" && !s.isEdit {
 		s.g.writeSplitEnhanceFrames(s.ctx, s.conn, splitEnhanceInput{
+			tap:         s.tap,
 			raw:         s.text,
 			contextJSON: s.enhanceCtxJSON,
 			intent:      s.intentParam,
 			enhance:     postDeliveryOrInline(s.inline, s.postDelivery),
+			e2eKey:      s.e2eClientKey,
 		})
 		return
 	}
@@ -55,6 +58,16 @@ func (s *streamSession) resolveIntent() {
 func (s *streamSession) mergePhones() (mode string, handled bool, ppCtx context.Context, cancel context.CancelFunc) {
 	ppCtx, cancel = s.ctx, func() {}
 	if s.phoneTranscripts == nil || s.isEdit {
+		return "", false, ppCtx, cancel
+	}
+	if s.text == "" && noSpeechBlanked(s.ctx) {
+		log.Printf("ws merge: no speech in the clip; phone transcripts not used")
+		return "", false, ppCtx, cancel
+	}
+	// Write in: merge would reject any translation, so plain Clean up of the cloud transcript.
+	if w := WriteInLanguage(s.enhanceCtxJSON); w != "" && s.text != "" {
+		log.Printf("ws merge: write in %s, phone transcripts not used; plain cleanup", w)
+		reportMerged(s.ctx, false)
 		return "", false, ppCtx, cancel
 	}
 	var cleanupBy time.Time
@@ -93,6 +106,7 @@ func (s *streamSession) writeEditFailed(intent string) {
 		Hint:       "edit intent post-process failed; returning status=failed",
 	}
 	result, _ := json.Marshal(streamResult{Text: "", Mode: intent, Status: statusFailed, AutoEdit: s.autoEdit})
+	s.tap.SetFinal("", intent, statusFailed, result)
 	failType := ""
 	if err := s.conn.Write(s.ctx, websocket.MessageText, result); err != nil {
 		log.Printf("ws write edit-failed result: %v", err)
@@ -102,7 +116,9 @@ func (s *streamSession) writeEditFailed(intent string) {
 }
 
 func (s *streamSession) writeResult(mode string) {
-	result, _ := json.Marshal(streamResult{Text: s.text, Mode: mode, AutoEdit: s.autoEdit && mode == intentEdit})
+	text, sealed := sealText(s.ctx, s.text, s.e2eClientKey)
+	result, _ := json.Marshal(streamResult{Text: text, E2E: sealed, Mode: mode, AutoEdit: s.autoEdit && mode == intentEdit})
+	s.tap.SetFinal(s.text, mode, "", result)
 	if err := s.conn.Write(s.ctx, websocket.MessageText, result); err != nil {
 		log.Printf("ws write result: %v", err)
 		s.out.end(s.ctx, &ErrorEvent{

@@ -98,3 +98,20 @@ func TestWriteWAVHeader_ZeroData(t *testing.T) {
 		t.Errorf("expected 44 bytes even for zero data size")
 	}
 }
+
+// An unpatched header or trailing bytes after a short data chunk: duration is what the bytes say.
+func TestParseWAVDurationMs_UnpatchedDataSize(t *testing.T) {
+	const pcm = 32000 * 3
+	for _, size := range []uint32{0, 0xFFFFFFFF} {
+		var buf bytes.Buffer
+		if err := WriteWAVHeader(&buf, 0); err != nil {
+			t.Fatal(err)
+		}
+		b := buf.Bytes()
+		binary.LittleEndian.PutUint32(b[40:44], size)
+		b = append(b, make([]byte, pcm)...)
+		if got := ParseWAVDurationMs(b); got != 3000 {
+			t.Errorf("data size %#x: want 3000ms, got %d", size, got)
+		}
+	}
+}

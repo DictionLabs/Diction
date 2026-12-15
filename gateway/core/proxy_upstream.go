@@ -22,6 +22,7 @@ import (
 type backendTranscription struct {
 	Text     string `json:"text"`
 	Language string `json:"language"`
+	SpeechMs *int   `json:"speech_ms"`
 }
 
 func (c *transcriptionCall) buildProxy(proxyTarget *url.URL, proxyBackend *Backend) *httputil.ReverseProxy {
@@ -174,6 +175,11 @@ func (c *transcriptionCall) modifyResponse(resp *http.Response, proxyBackend *Ba
 	respBody = c.recordDetectedLanguage(resp, tr, respBody)
 
 	transcript, promptEchoStripped := c.stripPromptEcho(tr.Text)
+	if blankWithoutSpeech(resp.Request.Context(), proxyBackend.Name, transcript, tr.SpeechMs) {
+		DictationTapFrom(c.r.Context()).SetRaw(proxyBackend.Name, c.language, "", c.audioDurationMs)
+		writeTranscriptionResponse(resp, "", "", "", c.responseFormat, c.e2eClientKey, false)
+		return nil
+	}
 	if promptEchoStripped && transcript == "" {
 		writeTranscriptionResponse(resp, "", "", "", c.responseFormat, c.e2eClientKey, false)
 		return nil
@@ -181,6 +187,11 @@ func (c *transcriptionCall) modifyResponse(resp *http.Response, proxyBackend *Ba
 	if transcriptrules.HasDegenerateRepetition(transcript) {
 		resp.Body = io.NopCloser(bytes.NewReader(respBody))
 		return transcriptrules.ErrSTTHallucination
+	}
+	if collapsed := collapsePhraseLoops(transcript); collapsed != transcript {
+		log.Printf("stt: multi-word repetition loop collapsed (%d→%d chars, backend=%s)", len(transcript), len(collapsed), proxyBackend.Name)
+		transcript = collapsed
+		promptEchoStripped = true
 	}
 	if c.g.OnTranscription != nil {
 		c.g.OnTranscription(
@@ -194,8 +205,11 @@ func (c *transcriptionCall) modifyResponse(resp *http.Response, proxyBackend *Ba
 		effectiveLang = tr.Language
 	}
 	transcript, fillerChanged := transcriptrules.CleanTranscript(transcript, effectiveLang, proxyBackend.Provider)
+	tap := DictationTapFrom(c.r.Context())
+	tap.SetRaw(proxyBackend.Name, effectiveLang, tr.Text, c.audioDurationMs)
 
 	if !c.needsRewrite(proxyBackend, fillerChanged, promptEchoStripped) {
+		tap.SetFinal(transcript, "", "", nil)
 		resp.Body = io.NopCloser(bytes.NewReader(respBody))
 		return nil
 	}

@@ -61,6 +61,10 @@ func ParseWAVDurationMs(data []byte) int64 {
 		chunkID := string(data[i : i+4])
 		chunkSize := int64(binary.LittleEndian.Uint32(data[i+4 : i+8]))
 		if chunkID == "data" {
+			// Size 0, 0xFFFFFFFF or more than the file holds: trust the bytes present.
+			if remaining := int64(len(data) - (i + 8)); chunkSize == 0 || chunkSize > remaining {
+				chunkSize = remaining
+			}
 			return chunkSize * 1000 / byteRate
 		}
 		i += 8 + int(chunkSize)
