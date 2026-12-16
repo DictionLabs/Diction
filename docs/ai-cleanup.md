@@ -178,6 +178,25 @@ docker exec diction-gateway gateway auth     # scan this QR in the app
 With an NVIDIA GPU, swap `parakeet` for the services in
 [large-v3-turbo](speech-models.md#nvidia-gpu-whisper-large-v3-turbo) and set `DEFAULT_MODEL: large-v3-turbo`.
 
+## Polish and AI chat
+
+Both work with your own model once cleanup above is set up. The app shows them when your server offers them.
+
+- **Polish** is the one-tap fix in the keyboard for text you typed: spelling, grammar and punctuation, with Undo. It uses the same `LLM_*` model. Change its prompt with `LLM_PROMPT_POLISH`.
+- **AI chat** opens from the keyboard: select text (or share it to Diction), say what you want, and **Replace** puts the answer back. By default it uses the same `LLM_*` model too. To give it a different one, set:
+
+```yaml
+  gateway:
+    environment:
+      CHAT_BASE_URL: "http://ollama:11434/v1"   # any OpenAI-compatible server
+      CHAT_MODEL: "qwen3:14b"
+      # CHAT_API_KEY: "${CHAT_API_KEY}"        # only if your provider needs one
+```
+
+Or `CHAT_PROVIDER: anthropic` with `CHAT_API_KEY` to use Claude. `CHAT_PROVIDER: off` turns chat off. Chat works better with a bigger model than cleanup needs: 14B or larger is a good start.
+
+Like the other text routes, both are open only to paired phones (or to everyone with `TEXT_ROUTES_OPEN=true`). Limits, timeouts and the rest of the `CHAT_*` settings are in [`AGENTS.md`](../AGENTS.md).
+
 ## Testing cleanup
 
 ```bash

@@ -209,7 +209,7 @@ Once it works, there's plenty more you can do:
 - **Use it away from home.** Tailscale is the easy way; a Cloudflare tunnel works too. → [Away from home, safely](docs/remote-access.md)
 - **Lock it to your own phones.** Only paired devices get in. → [Pairing](docs/pairing.md)
 - **Speak more languages, or use your GPU.** Run Whisper on a CPU or an NVIDIA card, or keep the speech server you already have. → [Speech models](docs/speech-models.md)
-- **Let AI tidy your words.** Plug in Ollama or any OpenAI-compatible model, and filler words go, punctuation lands, and you can edit text just by saying what to change. → [AI cleanup](docs/ai-cleanup.md)
+- **Let AI tidy your words.** Plug in Ollama or any OpenAI-compatible model, and filler words go, punctuation lands, you can edit text just by saying what to change, fix typed text with one tap (Polish), and chat with the AI from the keyboard. → [AI cleanup, Polish and chat](docs/ai-cleanup.md)
 - **See your words as you talk.** → [Live text](docs/live-text.md)
 - **Run it on NixOS** without Docker. → [NixOS](docs/nixos.md)
 - **Use it from your own scripts.** It speaks the OpenAI transcription API. → [OpenAI API](docs/openai-api.md)
