@@ -1,5 +1,7 @@
 # AI Cleanup and Voice Editing (BYO LLM)
 
+> Looking for **Polish** or **AI chat** with your own model? See [AI chat and Polish](ai-chat-and-polish.md).
+
 The gateway passes transcripts through any OpenAI-compatible LLM before returning them. You say "so um basically the meeting went well and uh they agreed to the timeline." The LLM returns "The meeting went well. They agreed to the timeline."
 
 Turn on **Writing Tools** in the app. The gateway forwards the transcript to `{LLM_BASE_URL}/chat/completions` with your prompt, then returns the cleaned text. If the LLM fails, the raw transcript is returned -- dictation never breaks.
@@ -180,22 +182,7 @@ With an NVIDIA GPU, swap `parakeet` for the services in
 
 ## Polish and AI chat
 
-Both work with your own model once cleanup above is set up. The app shows them when your server offers them.
-
-- **Polish** is the one-tap fix in the keyboard for text you typed: spelling, grammar and punctuation, with Undo. It uses the same `LLM_*` model. Change its prompt with `LLM_PROMPT_POLISH`.
-- **AI chat** opens from the keyboard: select text (or share it to Diction), say what you want, and **Replace** puts the answer back. By default it uses the same `LLM_*` model too. To give it a different one, set:
-
-```yaml
-  gateway:
-    environment:
-      CHAT_BASE_URL: "http://ollama:11434/v1"   # any OpenAI-compatible server
-      CHAT_MODEL: "qwen3:14b"
-      # CHAT_API_KEY: "${CHAT_API_KEY}"        # only if your provider needs one
-```
-
-Or `CHAT_PROVIDER: anthropic` with `CHAT_API_KEY` to use Claude. `CHAT_PROVIDER: off` turns chat off. Chat works better with a bigger model than cleanup needs: 14B or larger is a good start.
-
-Like the other text routes, both are open only to paired phones (or to everyone with `TEXT_ROUTES_OPEN=true`). Limits, timeouts and the rest of the `CHAT_*` settings are in [`AGENTS.md`](../AGENTS.md).
+The same model also powers **Polish** (one tap fixes typed text) and **AI chat** in the keyboard. Both are free on your own server. Setup, a separate chat model, Claude, every setting and troubleshooting: [AI chat and Polish](ai-chat-and-polish.md).
 
 ## Testing cleanup
 
