@@ -40,9 +40,7 @@
 </p>
 
 <p align="center">
-  <strong>Diction is free on your phone and on your own server, and it stays that way.</strong><br>
-  I build it on my own. Sponsors pay for new languages, better accuracy and the self-hosted server, so none of that goes behind a paywall.<br>
-  <a href="https://github.com/sponsors/DictionLabs">Sponsor on GitHub</a>
+  <a href="https://github.com/sponsors/DictionLabs"><img src="https://img.shields.io/badge/Sponsor-Keep_Diction_free-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Diction" height="32"></a>
 </p>
 
 <p align="center">
