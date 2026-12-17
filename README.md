@@ -40,6 +40,12 @@
 </p>
 
 <p align="center">
+  <strong>Diction is free on your phone and on your own server, and it stays that way.</strong><br>
+  I build it on my own. Sponsors pay for new languages, better accuracy and the self-hosted server, so none of that goes behind a paywall.<br>
+  <a href="https://github.com/sponsors/DictionLabs">Sponsor on GitHub</a>
+</p>
+
+<p align="center">
   <a href="https://diction.one">Website</a> &bull;
   <a href="https://diction.one/self-hosted">Self-Hosting Guide</a> &bull;
   <a href="https://diction.one/privacy">Privacy Policy</a>
