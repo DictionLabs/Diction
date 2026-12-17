@@ -40,10 +40,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sponsors/DictionLabs"><img src="https://img.shields.io/badge/Sponsor-Keep_Diction_free-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Diction" height="32"></a>
-</p>
-
-<p align="center">
   <a href="https://diction.one">Website</a> &bull;
   <a href="https://diction.one/self-hosted">Self-Hosting Guide</a> &bull;
   <a href="https://diction.one/privacy">Privacy Policy</a>
@@ -55,6 +51,7 @@
   <a href="https://github.com/DictionLabs/Diction/blob/main/LICENSE"><img src="https://img.shields.io/github/license/DictionLabs/Diction?style=for-the-badge" alt="License: MIT"></a>
   <a href="https://github.com/DictionLabs/Diction/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/DictionLabs/Diction/test.yml?branch=main&label=tests&style=for-the-badge" alt="Gateway tests"></a>
   <a href="https://hub.docker.com/r/dictionlabs/gateway"><img src="https://img.shields.io/docker/pulls/dictionlabs/gateway?label=docker%20pulls&style=for-the-badge" alt="Docker pulls"></a>
+  <a href="https://github.com/sponsors/DictionLabs"><img src="https://img.shields.io/badge/sponsor-%E2%99%A5-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
 </p>
 
 <p align="center">
