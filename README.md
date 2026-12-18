@@ -61,6 +61,7 @@
   <a href="https://github.com/DXCanas"><img src="https://github.com/DXCanas.png?size=64" width="32" height="32" alt="DXCanas" title="DXCanas"></a>
   <a href="https://github.com/basnijholt"><img src="https://github.com/basnijholt.png?size=64" width="32" height="32" alt="basnijholt" title="basnijholt"></a>
   <a href="https://github.com/testyfishy"><img src="https://github.com/testyfishy.png?size=64" width="32" height="32" alt="testyfishy" title="testyfishy"></a>
+  <a href="https://github.com/usr42"><img src="https://github.com/usr42.png?size=64" width="32" height="32" alt="usr42" title="usr42"></a>
 </p>
 
 ---
