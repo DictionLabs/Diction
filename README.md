@@ -212,6 +212,7 @@ Once it works, there's plenty more you can do:
 - **Lock it to your own phones.** Only paired devices get in. → [Pairing](docs/pairing.md)
 - **Speak more languages, or use your GPU.** Run Whisper on a CPU or an NVIDIA card, or keep the speech server you already have. → [Speech models](docs/speech-models.md)
 - **Let AI tidy your words.** Plug in Ollama or any OpenAI-compatible model, and filler words go, punctuation lands, and you can edit text just by saying what to change. → [AI cleanup](docs/ai-cleanup.md)
+- **Cleanup without a GPU.** Raccoon is a 0.6B model that removes fillers and false starts and fixes punctuation in 8 languages, for personal, non-commercial use. It does not do voice editing or Polish. → [Raccoon](docs/ai-cleanup.md#option-c---raccoon-a-small-cleanup-model-no-gpu-needed)
 - **Polish and AI chat in the keyboard, on your own model.** One tap fixes what you typed, and a chat rewrites, answers or translates the text you select, then puts the result back. Free on your server. → [AI chat and Polish](docs/ai-chat-and-polish.md)
 - **See your words as you talk.** → [Live text](docs/live-text.md)
 - **Run it on NixOS** without Docker. → [NixOS](docs/nixos.md)

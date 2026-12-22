@@ -1,0 +1,13 @@
+{#- llama.cpp chat template for Raccoon 1.0 behind the Diction gateway (see compose.yml).
+    Raccoon knows one prompt and one task, so this template replaces the gateway's system
+    prompt with Raccoon's own, keeps only the transcript, and refuses the other AI tools. -#}
+{%- if messages[0]['content'].startswith('RACCOON_REFUSE') -%}
+{{- raise_exception('Raccoon only cleans up dictations') -}}
+{%- endif -%}
+{#- The gateway appends My Words, tone and language lines to the transcript. Cut them off. -#}
+{%- set raw = messages[-1]['content'] -%}
+{%- set raw = raw.split('\n\nCustom words: ')[0] -%}
+{%- set raw = raw.split('\n\nTone: ')[0] -%}
+{%- set raw = raw.split('\n\n(Language: ')[0] -%}
+{%- set raw = raw.split('\n(Write in: ')[0] -%}
+{{- '<|im_start|>system\nClean up this dictated text. Remove filler words, stutters, repeated words and false starts. When the speaker corrects themselves, keep only the correction. Fix punctuation and capitalization. Keep every other word, in the same language. If the text is already clean, return it unchanged. Output only the text.<|im_end|>\n<|im_start|>user\n' + raw + '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n' -}}

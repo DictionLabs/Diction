@@ -1,0 +1,54 @@
+# Raccoon 1.0 as the gateway's cleanup model, on CPU. Run from the folder above:
+#   docker compose -f docker-compose.yml -f raccoon/compose.yml --profile parakeet up -d
+# NVIDIA GPU: add -f raccoon/compose.gpu.yml
+#
+# Raccoon is licensed CC BY-NC 4.0: personal, non-commercial use.
+# https://huggingface.co/DictionLabs/Raccoon-0.6B
+# What works and what does not: docs/ai-cleanup.md
+
+services:
+
+  raccoon:
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
+    container_name: diction-raccoon
+    restart: unless-stopped
+    # The model (397 MB) is downloaded on the first start and kept in the volume.
+    # --spec-type and friends let llama.cpp copy unchanged words from the transcript,
+    # which makes long dictations faster. -t is the number of CPU threads.
+    command: >
+      --model-url https://huggingface.co/DictionLabs/Raccoon-0.6B/resolve/v1.0/raccoon-0.6b-v1-q4_k_m.gguf
+      -m /models/raccoon-0.6b-v1-q4_k_m.gguf
+      --host 0.0.0.0 --port 8080 -c 8192 -np 1 -t 4
+      --jinja --chat-template-file /raccoon.jinja
+      --spec-type ngram-simple --spec-ngram-simple-size-n 3 --spec-ngram-simple-size-m 12
+    volumes:
+      - ./raccoon/raccoon.jinja:/raccoon.jinja:ro
+      - raccoon-models:/models
+
+  gateway:
+    image: dictionlabs/gateway:v17.0
+    environment:
+      LLM_BASE_URL: http://raccoon:8080/v1
+      LLM_MODEL: raccoon
+      # The template supplies Raccoon's real prompt. Any custom value here also switches off
+      # the gateway's length check, which would reject many of Raccoon's corrections.
+      LLM_PROMPT: "Clean up this dictated text."
+      # Raccoon cannot do these. The template refuses them, so your text is never replaced.
+      LLM_PROMPT_EDIT: RACCOON_REFUSE
+      LLM_PROMPT_EDIT_SELECTED: RACCOON_REFUSE
+      LLM_PROMPT_POLISH: RACCOON_REFUSE
+      LLM_PROMPT_SUGGEST: RACCOON_REFUSE
+      LLM_PROMPT_SUMMARY: RACCOON_REFUSE
+      # No AI chat and no My Words judge.
+      CHAT_PROVIDER: "off"
+      DICTION_VOCAB_JUDGE: "0"
+      # How long the app waits for cleanup before it keeps the raw text. CPUs need more than
+      # the default 8 seconds for long dictations.
+      DICTION_LIVE_ENHANCE_TIMEOUT_MS: "20000"
+      # The app only turns AI on when it can reach the text routes. Or remove this line, set
+      # DICTION_GATEWAY_AUTH: required and pair the app (docs/pairing.md).
+      TEXT_ROUTES_OPEN: "true"
+
+volumes:
+  raccoon-models:
+    name: diction-raccoon-models

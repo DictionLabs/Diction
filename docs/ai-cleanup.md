@@ -123,6 +123,71 @@ docker exec diction-ollama ollama pull gemma2:9b
 
 Models under 7B tend to answer questions about the transcript instead of cleaning it up. 7B or larger recommended.
 
+## Option C - Raccoon, a small cleanup model (no GPU needed)
+
+[Raccoon 1.0](https://huggingface.co/DictionLabs/Raccoon-0.6B) is a 0.6B model made for one job: cleaning up dictation. It removes fillers and false starts, keeps the correction when you correct yourself, and fixes punctuation. From a test run:
+
+> **Heard:** Um, so I wanted to let you know that the delivery is coming on Thursday, no sorry, on Friday morning, uh, can you, can you be at home to sign for it?
+>
+> **Cleaned:** So I wanted to let you know that the delivery is coming on Friday morning, can you be at home to sign for it?
+
+It works in English, German, Spanish, French, Portuguese, Italian, Czech and Polish.
+
+**Licence:** Raccoon is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), so it is for personal, non-commercial use. If you want to use it at a company, write to support@diction.one.
+
+Run this from the folder with `docker-compose.yml`, with the `raccoon/` folder next to it:
+
+```bash
+docker compose -f docker-compose.yml -f raccoon/compose.yml --profile parakeet up -d
+```
+
+With an NVIDIA GPU and the NVIDIA Container Toolkit, add the GPU file:
+
+```bash
+docker compose -f docker-compose.yml -f raccoon/compose.yml -f raccoon/compose.gpu.yml --profile parakeet up -d
+```
+
+Use the profile and `DEFAULT_MODEL` of the speech engine you already run. Later `docker compose` commands need the same `-f` options, or put `COMPOSE_FILE=docker-compose.yml:raccoon/compose.yml` in `.env`.
+
+[`raccoon/compose.yml`](../raccoon/compose.yml) adds a llama.cpp server with Raccoon and points the gateway at it, replacing the `LLM_` settings for the model and prompts. A [chat template](../raccoon/raccoon.jinja) gives the model the prompt it was made for. The example pins the gateway to v17.0, the version it was tested with. It also sets `TEXT_ROUTES_OPEN=true`, which the app needs to turn AI on without pairing. If others can reach your server, [require pairing](pairing.md) instead.
+
+The first start downloads the model (397 MB). On the GPU used for testing, the first cleaned dictation came about 100 seconds after start. Until the model is ready, you get the raw transcript.
+
+### Speed
+
+Cleanup time only, on top of speech recognition. CPU: Intel Core i9-7900X (2017), 4 threads. GPU: NVIDIA Quadro RTX 5000.
+
+| Dictation | CPU | GPU |
+|---|---|---|
+| About 25 words | 0.6 s | under 0.1 s |
+| About 60 words | 1.2 to 1.5 s | 0.2 s or less |
+| About 150 words | 3 to 5 s | under 0.5 s |
+
+It used about 1.5 GB of RAM on CPU, and about 1.5 GB of video memory on GPU. ARM machines and small NAS processors were not tested. The example gives cleanup 20 seconds before the raw transcript is used.
+
+### What it cannot do
+
+Raccoon only cleans up dictations. These still show in the app but do not work, so switch them off in **Writing Tools**. Leave **Auto-Enhance** on.
+
+| Switch in the app | With Raccoon |
+|---|---|
+| Voice Editing | Fails. Your text stays as it was. |
+| Polish | Fails. Your text stays as it was. |
+| Writing Suggestions | No suggestions appear. |
+| History Summaries | No summary is made. |
+| Auto-Format | Stays on and does nothing. |
+
+For any of those you need a larger model: use [Option A](#option-a---cloud-llm-openai-groq-etc) or [Option B](#option-b---local-ollama-zero-cost-fully-private) instead of Raccoon.
+
+AI chat and the My Words judge (it picks which retyped words to add to My Words) are off in the example, with `CHAT_PROVIDER: "off"` and `DICTION_VOCAB_JUDGE: "0"`. Keep the second one. AI chat can have its own larger model: replace `CHAT_PROVIDER: "off"` with the [chat settings](ai-chat-and-polish.md).
+
+Also worth knowing:
+
+- **Raccoon ignores My Words, tone and Write in.** The text stays in the language you spoke.
+- **Raccoon's answer is not checked.** It can now and then drop words that mattered.
+- **Other languages are not supported**, and nothing stops them being sent to the model.
+- **Long dictations are outside what it was made for.** It was trained on inputs up to about 150 words.
+
 ## All together: Parakeet + local LLM + pairing
 
 One complete file: speech on CPU, cleanup and voice editing on a local Ollama model, and pairing

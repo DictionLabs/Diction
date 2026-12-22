@@ -1,0 +1,17 @@
+# Raccoon on an NVIDIA GPU. Needs the NVIDIA Container Toolkit. Use together with compose.yml:
+#   docker compose -f docker-compose.yml -f raccoon/compose.yml -f raccoon/compose.gpu.yml --profile parakeet up -d
+# Set RACCOON_GPU to pick a card other than the first one.
+
+services:
+
+  raccoon:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.2.0
+    environment:
+      LLAMA_ARG_N_GPU_LAYERS: "99"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${RACCOON_GPU:-0}"]
+              capabilities: [gpu]
