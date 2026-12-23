@@ -1,4 +1,4 @@
-# Raccoon 1.0 as the gateway's cleanup model, on CPU. Run from the folder above:
+# Raccoon 1.1 as the gateway's cleanup model, on CPU. Run from the folder above:
 #   docker compose -f docker-compose.yml -f raccoon/compose.yml --profile parakeet up -d
 # NVIDIA GPU: add -f raccoon/compose.gpu.yml
 #
@@ -12,12 +12,12 @@ services:
     image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
     container_name: diction-raccoon
     restart: unless-stopped
-    # The model (397 MB) is downloaded on the first start and kept in the volume.
+    # The model (444 MB) is downloaded on the first start and kept in the volume.
     # --spec-type and friends let llama.cpp copy unchanged words from the transcript,
     # which makes long dictations faster. -t is the number of CPU threads.
     command: >
-      --model-url https://huggingface.co/DictionLabs/Raccoon-0.6B/resolve/v1.0/raccoon-0.6b-v1-q4_k_m.gguf
-      -m /models/raccoon-0.6b-v1-q4_k_m.gguf
+      --model-url https://huggingface.co/DictionLabs/Raccoon-0.6B/resolve/v1.1/raccoon-0.6b-v1.1-q5_k_m.gguf
+      -m /models/raccoon-0.6b-v1.1-q5_k_m.gguf
       --host 0.0.0.0 --port 8080 -c 8192 -np 1 -t 4
       --jinja --chat-template-file /raccoon.jinja
       --spec-type ngram-simple --spec-ngram-simple-size-n 3 --spec-ngram-simple-size-m 12

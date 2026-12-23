@@ -1,4 +1,4 @@
-{#- llama.cpp chat template for Raccoon 1.0 behind the Diction gateway (see compose.yml).
+{#- llama.cpp chat template for Raccoon behind the Diction gateway (see compose.yml).
     Raccoon knows one prompt and one task, so this template replaces the gateway's system
     prompt with Raccoon's own, keeps only the transcript, and refuses the other AI tools. -#}
 {%- if messages[0]['content'].startswith('RACCOON_REFUSE') -%}

@@ -212,7 +212,7 @@ Once it works, there's plenty more you can do:
 - **Lock it to your own phones.** Only paired devices get in. → [Pairing](docs/pairing.md)
 - **Speak more languages, or use your GPU.** Run Whisper on a CPU or an NVIDIA card, or keep the speech server you already have. → [Speech models](docs/speech-models.md)
 - **Let AI tidy your words.** Plug in Ollama or any OpenAI-compatible model, and filler words go, punctuation lands, and you can edit text just by saying what to change. → [AI cleanup](docs/ai-cleanup.md)
-- **Cleanup without a GPU.** Raccoon is a 0.6B model that removes fillers and false starts and fixes punctuation in 8 languages, for personal, non-commercial use. It does not do voice editing or Polish. → [Raccoon](docs/ai-cleanup.md#option-c---raccoon-a-small-cleanup-model-no-gpu-needed)
+- **Cleanup without a GPU.** Raccoon turns what you said into what you meant, on a plain CPU, in 16 languages. → [Meet Raccoon](#meet-raccoon)
 - **Polish and AI chat in the keyboard, on your own model.** One tap fixes what you typed, and a chat rewrites, answers or translates the text you select, then puts the result back. Free on your server. → [AI chat and Polish](docs/ai-chat-and-polish.md)
 - **See your words as you talk.** → [Live text](docs/live-text.md)
 - **Run it on NixOS** without Docker. → [NixOS](docs/nixos.md)
@@ -221,6 +221,27 @@ Once it works, there's plenty more you can do:
 Updating is one line: `docker compose pull && docker compose up -d`. Your phones stay paired. More in [Upgrading](docs/upgrading.md).
 
 Something wrong? Start with [Troubleshooting](docs/troubleshooting.md). For every route and setting in one place, see [`AGENTS.md`](AGENTS.md).
+
+## Meet Raccoon
+
+<p align="center"><a href="https://huggingface.co/DictionLabs/Raccoon-0.6B"><img src="assets/raccoon-banner.png" alt="Raccoon turns 'the the bakery opens at seven no sorry at eight on sundays' into 'The bakery opens at eight on Sundays.'" width="820"></a></p>
+
+Speech models write down everything you say, including the parts you'd take back. Raccoon is a transcription intelligence model I trained to fix that. It takes out the ums, the repeats and the false starts, keeps your corrections, and fixes the punctuation.
+
+| What you say | What you get |
+|---|---|
+| um so i was thinking we could uh leave on friday no wait saturday morning and and stop at my mum's on the way | **So I was thinking we could leave on Saturday morning and stop at my mum's on the way.** |
+| i need uh milk eggs and um two no three loaves of bread | **I need milk, eggs, and three loaves of bread.** |
+
+It works in 16 languages and it's a 444 MB file, so your server doesn't need a graphics card. On a sealed exam of 480 cases, Raccoon got every word right in 432. The base model it started from got 96.
+
+To add it to the server you set up above, copy this repo's [`raccoon`](raccoon) folder next to your `docker-compose.yml` and run:
+
+```bash
+docker compose -f docker-compose.yml -f raccoon/compose.yml up -d
+```
+
+Raccoon cleans up dictation and nothing else, so voice editing, Polish and AI chat still need a larger model. It's free for personal, non-commercial use. → [Set up Raccoon](docs/ai-cleanup.md#option-c---raccoon-a-transcription-intelligence-model-no-gpu-needed) · [Raccoon on Hugging Face](https://huggingface.co/DictionLabs/Raccoon-0.6B)
 
 ## Privacy
 
