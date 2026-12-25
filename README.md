@@ -224,7 +224,7 @@ Something wrong? Start with [Troubleshooting](docs/troubleshooting.md). For ever
 
 ## Meet Raccoon
 
-Speech models write down everything you say, including the parts you'd take back. Raccoon is a transcription intelligence model I trained to fix that. It takes out the ums, the repeats and the false starts, keeps your corrections, and fixes the punctuation.
+Speech models write down everything you say, including the parts you'd take back. Raccoon is a transcription intelligence model trained by Diction Labs to fix that. It takes out the ums, the repeats and the false starts, keeps your corrections, and fixes the punctuation.
 
 | What you say | What you get |
 |---|---|
