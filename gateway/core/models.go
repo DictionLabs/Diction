@@ -3,8 +3,29 @@ package core
 import (
 	"encoding/json"
 	"net/http"
+	"sort"
 	"strings"
 )
+
+// AdvertiseSpeechLanguages: the cloud build lists its languages in /v1/models; community omits it.
+var AdvertiseSpeechLanguages bool
+
+// SpeechLanguages: languages with a chosen model; the rest use Whisper and the app says "basic".
+func SpeechLanguages() []string {
+	set := make(map[string]bool, len(cloudSTTModels)+len(euLanguages))
+	for l := range cloudSTTModels {
+		set[l] = true
+	}
+	for l := range euLanguages {
+		set[l] = true
+	}
+	out := make([]string, 0, len(set))
+	for l := range set {
+		out = append(out, l)
+	}
+	sort.Strings(out)
+	return out
+}
 
 type modelInfo struct {
 	ID          string `json:"id"`
@@ -45,6 +66,8 @@ type modelsResponse struct {
 	Data         []openaiModel  `json:"data"`
 	Providers    []providerInfo `json:"providers"`
 	Capabilities capabilities   `json:"capabilities"`
+	// SpeechLanguages: cloud build only (omitted on community).
+	SpeechLanguages []string `json:"speech_languages,omitempty"`
 }
 
 var providerNames = map[string]string{
@@ -80,6 +103,9 @@ func (g *Gateway) ModelsHandler() http.HandlerFunc {
 				TextPolish:      g.llmEnabled,
 				WriteIn:         g.llmEnabled,
 			},
+		}
+		if AdvertiseSpeechLanguages && g.fallbackModel != "" {
+			resp.SpeechLanguages = SpeechLanguages()
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(resp)

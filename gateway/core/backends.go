@@ -59,7 +59,7 @@ func CustomBackendFromEnv() *Backend {
 }
 
 func DefaultBackends() []Backend {
-	return append(whisperBackends(), speechBackends()...)
+	return append(append(whisperBackends(), speechBackends()...), cohereBackends()...)
 }
 
 func whisperBackends() []Backend {
@@ -167,7 +167,12 @@ func speechBackends() []Backend {
 			Languages:          langSet(map[string]bool{"zh": true, langYue: true}),
 			AcceptsCustomWords: true,
 		},
+	}
+}
 
+// cohereBackends serves the cohere slot (COHERE_MODEL): 03-2026 and its successor Transcribe 2.
+func cohereBackends() []Backend {
+	return []Backend{
 		{
 			Name:               "cohere-transcribe",
 			URL:                "http://cohere:5093",
@@ -175,6 +180,20 @@ func speechBackends() []Backend {
 			CanonicalID:        "CohereLabs/cohere-transcribe-03-2026",
 			DisplayName:        "Cohere Transcribe",
 			Description:        "fast multilingual speech recognition, 14 languages",
+			Provider:           nameCohere,
+			NeedsWAV:           true,
+			Languages:          langSet(cohereSupported),
+			AcceptsCustomWords: true,
+		},
+
+		{
+			Name: "cohere-transcribe-2",
+			// COHERE2_URL moves the container without a gap: start the new copy, point here, stop the old.
+			URL:                EnvOrDefault("COHERE2_URL", "http://cohere2:5098"),
+			Aliases:            []string{"cohere-transcribe-2", "CohereLabs/cohere-transcribe-2.0", "DictionLabs/cohere-transcribe-2.0"},
+			CanonicalID:        "CohereLabs/cohere-transcribe-2.0",
+			DisplayName:        "Cohere Transcribe 2",
+			Description:        "accurate multilingual speech recognition, 14 languages",
 			Provider:           nameCohere,
 			NeedsWAV:           true,
 			Languages:          langSet(cohereSupported),
