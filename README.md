@@ -224,8 +224,6 @@ Something wrong? Start with [Troubleshooting](docs/troubleshooting.md). For ever
 
 ## Meet Raccoon
 
-<p align="center"><a href="https://huggingface.co/DictionLabs/Raccoon-0.6B"><img src="assets/raccoon-banner.png" alt="Raccoon turns 'the the bakery opens at seven no sorry at eight on sundays' into 'The bakery opens at eight on Sundays.'" width="820"></a></p>
-
 Speech models write down everything you say, including the parts you'd take back. Raccoon is a transcription intelligence model I trained to fix that. It takes out the ums, the repeats and the false starts, keeps your corrections, and fixes the punctuation.
 
 | What you say | What you get |
