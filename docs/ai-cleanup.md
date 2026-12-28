@@ -149,7 +149,7 @@ docker compose -f docker-compose.yml -f raccoon/compose.yml -f raccoon/compose.g
 
 Use the profile and `DEFAULT_MODEL` of the speech engine you already run. Later `docker compose` commands need the same `-f` options, or put `COMPOSE_FILE=docker-compose.yml:raccoon/compose.yml` in `.env`.
 
-[`raccoon/compose.yml`](../raccoon/compose.yml) adds a llama.cpp server with Raccoon and points the gateway at it, replacing the `LLM_` settings for the model and prompts. A [chat template](../raccoon/raccoon.jinja) gives the model the prompt it was made for. The example pins the gateway to v17.0, the version it was tested with. It also sets `TEXT_ROUTES_OPEN=true`, which the app needs to turn AI on without pairing. If others can reach your server, [require pairing](pairing.md) instead.
+[`raccoon/compose.yml`](../raccoon/compose.yml) adds a llama.cpp server with Raccoon and points the gateway at it, replacing the `LLM_` settings for the model and prompts. A [chat template](../raccoon/raccoon.jinja) gives the model the prompt it was made for. The example pins the gateway to v18.0, the version it was tested with. It also sets `TEXT_ROUTES_OPEN=true`, which the app needs to turn AI on without pairing. If others can reach your server, [require pairing](pairing.md) instead.
 
 The first start downloads the model (444 MB). On the GPU used for testing, the first cleaned dictation came about 100 seconds after start. Until the model is ready, you get the raw transcript.
 
