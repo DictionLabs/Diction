@@ -11,7 +11,7 @@ var fillerSets = map[string]map[string]struct{}{
 	"de": toSet("äh", "ähm", "ehm"),
 	"nl": toSet("eh", "uh", "hè"),
 	"fr": toSet("euh", "hein"),
-	"pt": toSet("é", "hum", "ahn"),
+	"pt": toSet("hum", "ahn"), // not "é": it is the verb "is"
 	"it": toSet("eh", "ehm", "mah"),
 }
 
