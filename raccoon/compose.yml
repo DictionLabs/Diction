@@ -26,7 +26,7 @@ services:
       - raccoon-models:/models
 
   gateway:
-    image: dictionlabs/gateway:v17.0
+    image: dictionlabs/gateway:v18.0
     environment:
       LLM_BASE_URL: http://raccoon:8080/v1
       LLM_MODEL: raccoon

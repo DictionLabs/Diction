@@ -8,6 +8,9 @@ import (
 	"time"
 )
 
+// maxCachedProfiles bounds the cache: the key is a device hash the caller chooses.
+const maxCachedProfiles = 10_000
+
 type LangEntry struct {
 	Code  string
 	Count int
@@ -75,19 +78,39 @@ func (s *ProfileStore) GetProfile(ctx context.Context, deviceHash string) []Lang
 		return nil
 	}
 
-	cached := result
-	if cached == nil {
-		cached = []LangEntry{}
-	}
-	s.mu.Lock()
-	s.cache[deviceHash] = cached
-	s.exp[deviceHash] = time.Now().Add(s.ttl)
-	s.mu.Unlock()
-
+	s.remember(deviceHash, result)
 	if len(result) == 0 {
 		return nil
 	}
 	return result
+}
+
+func (s *ProfileStore) remember(deviceHash string, entries []LangEntry) {
+	if entries == nil {
+		entries = []LangEntry{}
+	}
+	now := time.Now()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, known := s.cache[deviceHash]; !known && len(s.cache) >= maxCachedProfiles {
+		s.evictLocked(now)
+	}
+	s.cache[deviceHash] = entries
+	s.exp[deviceHash] = now.Add(s.ttl)
+}
+
+// evictLocked drops the expired profiles; if none has expired, it starts the cache over.
+func (s *ProfileStore) evictLocked(now time.Time) {
+	for h, exp := range s.exp {
+		if now.After(exp) {
+			delete(s.cache, h)
+			delete(s.exp, h)
+		}
+	}
+	if len(s.cache) >= maxCachedProfiles {
+		clear(s.cache)
+		clear(s.exp)
+	}
 }
 
 func (s *ProfileStore) RecordLanguage(deviceHash, langCode string) {

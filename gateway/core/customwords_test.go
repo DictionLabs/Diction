@@ -67,7 +67,7 @@ func TestCustomWordsFor_OnlyFlaggedBackends(t *testing.T) {
 }
 
 func TestDefaultBackends_OnlyListedBackendsAcceptCustomWords(t *testing.T) {
-	want := map[string]bool{"cohere-transcribe": true, "parakeet-v3": true, "canary-v2": true, "qwen3-asr": true}
+	want := map[string]bool{"cohere-transcribe": true, "cohere-transcribe-2": true, "parakeet-v3": true, "canary-v2": true, "qwen3-asr": true}
 	for _, b := range DefaultBackends() {
 		if b.AcceptsCustomWords != want[b.Name] {
 			t.Errorf("%s: AcceptsCustomWords=%v", b.Name, b.AcceptsCustomWords)

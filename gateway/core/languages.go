@@ -48,7 +48,8 @@ var cloudSTTModels = map[string][]sttSlot{
 	"vi": chain(slotCohere),
 	"zh": chain(slotQwen, slotCohere),
 
-	"ja": chain(slotFallback), "ko": chain(slotFallback), "hi": chain(slotFallback), "tr": chain(slotFallback),
+	"ja": chain(slotCohere, slotFallback), "ko": chain(slotCohere, slotFallback),
+	"hi": chain(slotFallback), "tr": chain(slotFallback),
 
 	langYue: chain(slotQwen, slotFallback),
 

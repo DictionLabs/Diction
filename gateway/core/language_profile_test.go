@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"io"
+	"strconv"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -343,5 +344,22 @@ func TestEuProfile_SingleNonEU(t *testing.T) {
 	allEU, has := euProfile(entries)
 	if allEU || !has {
 		t.Errorf("got (%v,%v), want (false,true)", allEU, has)
+	}
+}
+
+func TestProfileCacheStaysBounded(t *testing.T) {
+	s := NewProfileStore(&atomic.Pointer[sql.DB]{})
+	s.remember("expired", nil)
+	s.exp["expired"] = time.Now().Add(-time.Second)
+	for i := 1; i < maxCachedProfiles; i++ {
+		s.remember("h"+strconv.Itoa(i), []LangEntry{{Code: "cs", Count: 1}})
+	}
+	s.remember("one more", nil)
+	if _, ok := s.cache["expired"]; ok || len(s.cache) != maxCachedProfiles {
+		t.Fatalf("expired kept=%v, %d entries", ok, len(s.cache))
+	}
+	s.remember("another", []LangEntry{{Code: "de", Count: 1}})
+	if len(s.cache) > maxCachedProfiles || len(s.exp) != len(s.cache) || len(s.cache["another"]) != 1 {
+		t.Fatalf("%d cached, %d expiries", len(s.cache), len(s.exp))
 	}
 }

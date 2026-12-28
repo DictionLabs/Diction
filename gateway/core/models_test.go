@@ -454,3 +454,47 @@ func TestModelsHandler_VocabularyJudgeKillSwitch(t *testing.T) {
 		t.Fatal("kill switch must not affect other capabilities")
 	}
 }
+
+func TestModelsHandler_SpeechLanguages(t *testing.T) {
+	get := func(g *Gateway) map[string]json.RawMessage {
+		rr := httptest.NewRecorder()
+		g.ModelsHandler()(rr, httptest.NewRequest(http.MethodGet, "/v1/models", nil))
+		var m map[string]json.RawMessage
+		if err := json.NewDecoder(rr.Body).Decode(&m); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		return m
+	}
+	prev := AdvertiseSpeechLanguages
+	defer func() { AdvertiseSpeechLanguages = prev }()
+
+	AdvertiseSpeechLanguages = false
+	g := testGateway()
+	g.fallbackModel = "medium"
+	if _, ok := get(g)["speech_languages"]; ok {
+		t.Fatal("community build must omit speech_languages")
+	}
+
+	AdvertiseSpeechLanguages = true
+	if _, ok := get(testGateway())["speech_languages"]; ok {
+		t.Fatal("no cloud model selection (no fallback model) must omit speech_languages")
+	}
+	var langs []string
+	if err := json.Unmarshal(get(g)["speech_languages"], &langs); err != nil {
+		t.Fatalf("speech_languages: %v", err)
+	}
+	have := map[string]bool{}
+	for _, l := range langs {
+		have[l] = true
+	}
+	for _, want := range []string{"en", "cs", "zh", "ja", "hi", "tr", "uk", "yue"} {
+		if !have[want] {
+			t.Errorf("missing %q", want)
+		}
+	}
+	for _, not := range []string{"tl", "sw", "th", "auto"} {
+		if have[not] {
+			t.Errorf("%q is Whisper-fallback only, must not be listed", not)
+		}
+	}
+}

@@ -456,8 +456,25 @@ func TestModelForLanguage_Russian_UsesTurbo_CanaryWhenDown(t *testing.T) {
 
 func TestModelForLanguage_NonEU_StillUsesFallback(t *testing.T) {
 	g := testGatewayWithCohere()
-	if got := g.ModelForLanguage("ja"); got != "large-v3-turbo" {
-		t.Errorf("ja: got %q, want large-v3-turbo (unchanged)", got)
+	for _, lang := range []string{"hi", "tr", "fa"} {
+		if got := g.ModelForLanguage(lang); got != "large-v3-turbo" {
+			t.Errorf("%s: got %q, want large-v3-turbo (unchanged)", lang, got)
+		}
+	}
+}
+
+func TestModelForLanguage_JaKo_CohereSlotThenFallback(t *testing.T) {
+	g := testGatewayWithCohere()
+	for _, lang := range []string{"ja", "ko"} {
+		if got := g.ModelForLanguage(lang); got != "cohere-transcribe" {
+			t.Errorf("%s: got %q, want the cohere slot", lang, got)
+		}
+	}
+	g.health.set("cohere-transcribe", false)
+	for _, lang := range []string{"ja", "ko"} {
+		if got := g.ModelForLanguage(lang); got != "large-v3-turbo" {
+			t.Errorf("%s (cohere down): got %q, want large-v3-turbo", lang, got)
+		}
 	}
 }
 
