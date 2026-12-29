@@ -200,7 +200,7 @@ The first `up` downloads ~1.6 GB of model weights into the volume; later starts 
 
 # Already Have a Voice Server?
 
-Keep it. Use `CUSTOM_BACKEND_URL` to put the Diction Gateway in front of your existing server for WebSocket streaming and end-to-end encryption:
+Keep it. Use `CUSTOM_BACKEND_URL` to put the Diction Gateway in front of your existing server for WebSocket streaming. The gateway encrypts the transcript it sends back to the keyboard. Your audio is only encrypted on the way if you use [Tailscale or HTTPS](remote-access.md):
 
 ```yaml
 services:

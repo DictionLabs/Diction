@@ -72,7 +72,7 @@ Diction is a keyboard for your iPhone that you can talk to. Tap the mic in any a
 
 Your voice goes where you choose. It can stay on your phone, go to Diction Cloud, or go to a server you run yourself. On your phone and on your own server, Diction is free, with no account and no limits.
 
-**This repo is the part you run yourself.** It's a small server, the Diction gateway, that sits between the keyboard and a speech model of your choice. It streams your voice while you talk, so the text is ready almost as soon as you stop. It keeps that audio encrypted on the way, and it can hand your text to an AI model you pick: to tidy dictation, fix typed text with one tap (Polish) and chat about what you wrote (AI chat).
+**This repo is the part you run yourself.** It's a small server, the Diction gateway, that sits between the keyboard and a speech model of your choice. It streams your voice while you talk, so the text is ready almost as soon as you stop. It encrypts the transcript it sends back (for the audio, use [Tailscale or HTTPS](docs/remote-access.md)), and it can hand your text to an AI model you pick: to tidy dictation, fix typed text with one tap (Polish) and chat about what you wrote (AI chat).
 
 ```mermaid
 flowchart LR
@@ -211,6 +211,7 @@ Once it works, there's plenty more you can do:
 - **Use it away from home.** Tailscale is the easy way; a Cloudflare tunnel works too. → [Away from home, safely](docs/remote-access.md)
 - **Lock it to your own phones.** Only paired devices get in. → [Pairing](docs/pairing.md)
 - **Speak more languages, or use your GPU.** Run Whisper on a CPU or an NVIDIA card, or keep the speech server you already have. → [Speech models](docs/speech-models.md)
+- **Already run VoiceStudio?** Dictate from your iPhone through the server you have. → [VoiceStudio](docs/voicestudio.md)
 - **Let AI tidy your words.** Plug in Ollama or any OpenAI-compatible model, and filler words go, punctuation lands, and you can edit text just by saying what to change. → [AI cleanup](docs/ai-cleanup.md)
 - **Cleanup without a GPU.** Raccoon turns what you said into what you meant, on a plain CPU, in 16 languages. → [Meet Raccoon](#meet-raccoon)
 - **Polish and AI chat in the keyboard, on your own model.** One tap fixes what you typed, and a chat rewrites, answers or translates the text you select, then puts the result back. Free on your server. → [AI chat and Polish](docs/ai-chat-and-polish.md)
