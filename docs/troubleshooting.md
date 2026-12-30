@@ -22,7 +22,7 @@ Still stuck? Setup questions are welcome on [r/DictionLabs](https://www.reddit.c
 | 502 Bad Gateway | Parakeet unreachable, still loading, or `DEFAULT_MODEL` names a service that isn't running |
 | 400 Bad Request | Unsupported `response_format` (only `json` and `text`) |
 | 404 Not Found | URL typo - path must be exactly `/v1/audio/transcriptions` |
-| OOM / container crash | Not enough RAM - Parakeet needs about 2 GB |
+| OOM / container crash | Not enough RAM - see [Requirements in detail](#requirements-in-detail) |
 
 
 
@@ -55,4 +55,4 @@ Check that the phone is on the same network as the server (or on Tailscale) and 
 
 ## Requirements in detail
 
-Parakeet uses about 2 GB of memory while it transcribes (1.25 GB image); the gateway needs under 100 MB (150 MB image). Both run on x86-64 (amd64) and ARM (arm64), so a Raspberry Pi 4 or 5 works. The gateway image is multi-arch from v14.1: if you pinned an older tag on ARM, move to `v14.1` or `latest`.
+Parakeet uses up to about 2.5 GB of memory while it transcribes, however long the recording is, so a machine with 4 GB is enough. Tested with recordings of up to 15 minutes. The image is about 0.8 GB to download; the gateway needs under 100 MB (150 MB image). Both run on x86-64 (amd64) and ARM (arm64), so a Raspberry Pi 4 or 5 works. The gateway image is multi-arch from v14.1: if you pinned an older tag on ARM, move to `v14.1` or `latest`.

@@ -32,15 +32,15 @@
     {
       "name": "parakeet",
       "tag": "latest-int8",
-      "upstream": "ghcr.io/achetronic/parakeet:latest-int8",
-      "upstream_digest": "sha256:e07aeb167911de05f39ae3d4fabccbb05b55b53321110b5cc41e412cc641dd96",
+      "upstream": "docker.io/dictionlabs/parakeet:latest-int8",
+      "upstream_digest": "sha256:6c5394b16b0e6c6b3f3e606f603c14421b30208721b2d12478a8d498d0d7e321",
       "licence": "Apache-2.0",
-      "note": "Promoted 2026-11-07 (#27): upstream v0.10.0 + self-host model export (3a0edc69). Same baked-in istupakov/parakeet-tdt-0.6b-v3-onnx weights plus a bundled, opt-in diarization model; models flat under /models with diarization in /models/diarization (checked in the image 2026-11-08; only matters if you mount your own); API and {text} response unchanged. Tested vs previous pin on 186 clips (en/cs/de/fr/es/pl): WER 21.0% -> 12.0%, same latency. Single-maintainer project. Apache-2.0 requires preserving NOTICE and stating changes; we copy the manifest unmodified, so nothing is changed and attribution lives in the repo description.",
+      "note": "Our own build since 2026-12-30, no longer a copy of upstream: achetronic/parakeet v0.10.0 (Apache-2.0) with the int8 encoder and decoder replaced, because the original int8 encoder drops stretches of clear speech, and with recordings over a minute cut at pauses, so they fit in 4 GB and may be longer than 400 s. `upstream` is therefore our own Docker Hub repository, and this pin is what latest-int8 serves on both registries. Push a new dated tag, test it, then bump the digest here. Previous image: rollback-2026-11-07-int8 (sha256:e07aeb167911de05f39ae3d4fabccbb05b55b53321110b5cc41e412cc641dd96). Licences and the statement of changes are in /licenses in the image.",
       "models": [
         {
           "path": "/models/{config.json,vocab.txt,nemo128.onnx,encoder-model.int8.onnx,decoder_joint-model.int8.onnx}",
           "mirror": "https://huggingface.co/DictionLabs/parakeet-tdt-0.6b-v3-onnx",
-          "source": "istupakov/parakeet-tdt-0.6b-v3-onnx@8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce",
+          "source": "istupakov/parakeet-tdt-0.6b-v3-onnx@14bad591109f9512ad41f964d38c55b3c5d4a67e (encoder, decoder) and @8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce (config, vocab, nemo128)",
           "licence": "CC-BY-4.0 (NVIDIA Parakeet TDT 0.6B v3; ONNX conversion by istupakov)"
         },
         {
@@ -56,7 +56,7 @@
           "licence": "MIT"
         }
       ],
-      "models_note": "Every model file in this image has an unmodified copy on DictionLabs Hugging Face, mirrored from the source revision above; sha256 of each mirrored file equals the file in the image at this upstream_digest (verified 2026-11-08). The image itself still carries its own baked-in copy and does not download anything; upstream offers no setting to change the model source, so this is a fallback, not a dependency. Re-mirror and re-verify whenever upstream_digest changes."
+      "models_note": "Every model file in this image has an unmodified copy on DictionLabs Hugging Face, mirrored from the source revision above; sha256 of each mirrored file equals the file in the image at this upstream_digest (verified 2026-11-08; encoder and decoder 2026-12-29). The image itself still carries its own baked-in copy and does not download anything; upstream offers no setting to change the model source, so this is a fallback, not a dependency. Re-mirror and re-verify whenever upstream_digest changes."
     }
   ],
   "targets": [

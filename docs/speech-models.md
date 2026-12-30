@@ -9,7 +9,7 @@ service name, so the service name has to match the table:
 
 | `DEFAULT_MODEL` | Service name | Weights served | RAM | Notes |
 |-----------------|--------------|----------------|-----|-------|
-| `parakeet-v3` | `parakeet` | baked into the image | ~2 GB | 25 European languages; CPU only, fast |
+| `parakeet-v3` | `parakeet` | baked into the image | ~2.5 GB | 25 European languages; CPU only, fast |
 | `small` | `whisper-small` | `DictionLabs/whisper-small-ct2` | ~850 MB | 99 languages; best Whisper for CPU |
 | `medium` | `whisper-medium` | `DictionLabs/whisper-medium-ct2` | ~2.1 GB | More accurate, slower on CPU |
 | `large-v3-turbo` | `whisper-large-turbo` | `DictionLabs/whisper-large-v3-turbo-ct2` | ~2.3 GB | Highest accuracy; slow on CPU, fast on GPU |
@@ -125,7 +125,7 @@ With an NVIDIA GPU, Whisper large-v3-turbo is fast and covers all 99 languages:
 |---|---|---|
 | WER (English) | ~6.3% | 7.4% |
 | Latency | Sub-second to ~1s | Under 2s |
-| Memory | ~2 GB RAM | ~2.3 GB VRAM |
+| Memory | ~2.5 GB RAM | ~2.3 GB VRAM |
 | Languages | 25 European | 99 |
 
 Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) on the host first.
@@ -228,4 +228,4 @@ volumes:
 
 ## Where the model weights come from
 
-Model weights are baked into the `parakeet` image, so there's nothing to download on first start. Unmodified copies of those weights are kept at [huggingface.co/DictionLabs](https://huggingface.co/DictionLabs) ([Parakeet v3 ONNX](https://huggingface.co/DictionLabs/parakeet-tdt-0.6b-v3-onnx), [diarization](https://huggingface.co/DictionLabs/Nemotron-3-Diarization-ONNX), [Silero VAD](https://huggingface.co/DictionLabs/silero-vad-onnx)). `DEFAULT_MODEL: parakeet-v3` covers 25 European languages - for the other 74, see [Whisper on CPU](speech-models.md#whisper-on-cpu-99-languages) or, with an NVIDIA GPU, [large-v3-turbo](speech-models.md#nvidia-gpu-whisper-large-v3-turbo).
+Model weights are baked into the `parakeet` image, so there's nothing to download on first start. The speech server in it is [achetronic/parakeet](https://github.com/achetronic/parakeet) v0.10.0. Two things are changed in it: the encoder and decoder are a newer int8 export of the same model, and recordings over a minute are cut at pauses and transcribed piece by piece. The source of that change and the licenses are in `/licenses` in the image. Unmodified copies of the weights are kept at [huggingface.co/DictionLabs](https://huggingface.co/DictionLabs) ([Parakeet v3 ONNX](https://huggingface.co/DictionLabs/parakeet-tdt-0.6b-v3-onnx), [diarization](https://huggingface.co/DictionLabs/Nemotron-3-Diarization-ONNX), [Silero VAD](https://huggingface.co/DictionLabs/silero-vad-onnx)). `DEFAULT_MODEL: parakeet-v3` covers 25 European languages - for the other 74, see [Whisper on CPU](speech-models.md#whisper-on-cpu-99-languages) or, with an NVIDIA GPU, [large-v3-turbo](speech-models.md#nvidia-gpu-whisper-large-v3-turbo).
