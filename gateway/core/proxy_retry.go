@@ -38,7 +38,7 @@ func (c *transcriptionCall) runRetry(retryModel string, retryTarget *url.URL, re
 
 	c.whisperStart = time.Now()
 	retryRec := httptest.NewRecorder()
-	c.buildProxy(retryTarget, retryBackend).ServeHTTP(retryRec, c.r)
+	c.buildProxy(retryTarget, retryBackend).ServeHTTP(answerRecorder{retryRec}, c.r)
 
 	retryRec.Header().Set("X-Diction-Route-Retry", valueTrue)
 	retryRec.Header().Set("X-Diction-Route-Model", retryModel)

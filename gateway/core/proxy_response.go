@@ -73,6 +73,15 @@ func writeTranscriptionResponse(resp *http.Response, transcript, mode, status, r
 	setResponseBody(resp, newBody)
 }
 
+// answerRecorder skips interim (1xx) answers, which a plain recorder would keep as the final one.
+type answerRecorder struct{ *httptest.ResponseRecorder }
+
+func (a answerRecorder) WriteHeader(code int) {
+	if code >= http.StatusOK || code == http.StatusSwitchingProtocols {
+		a.ResponseRecorder.WriteHeader(code)
+	}
+}
+
 func flushRecorder(rec *httptest.ResponseRecorder, w http.ResponseWriter) {
 	for k, vals := range rec.Header() {
 		for _, v := range vals {

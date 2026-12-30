@@ -27,6 +27,12 @@ func statusServer(t *testing.T, status int) (*httptest.Server, *atomic.Int32) {
 	return srv, &hits
 }
 
+// takeDown makes a backend really unreachable, so a check on demand finds it down too.
+func takeDown(g *Gateway, name string) {
+	g.findBackend(name).URL = "http://127.0.0.1:1"
+	probeResult(g, name, false)
+}
+
 func transportFaultBackend(t *testing.T, onHit func()) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -320,7 +326,16 @@ func TestNewGateway_DemotionTTL(t *testing.T) {
 
 func TestWS_PreRouteGate_RouteFailsWhenPreferredDemoted_Today(t *testing.T) {
 	events, _ := withCapturedOnError(t)
-	primary, primaryHits := countingBackend(t, http.StatusOK, "ok")
+	var primaryHits atomic.Int32
+	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		primaryHits.Add(1)
+		_, _ = w.Write([]byte(`{"text":"ok"}`))
+	}))
+	t.Cleanup(primary.Close)
 	fallback, _ := countingBackend(t, http.StatusOK, "ok")
 	srv, g := twoBackendStreamServer(t,
 		Backend{Name: "primary", URL: primary.URL, Aliases: []string{"primary"}},
@@ -366,7 +381,7 @@ func singleBackendStreamServer(t *testing.T, b Backend) (*httptest.Server, *Gate
 	return srv, g
 }
 
-func TestWS_SingleBackend5xx_DemotedUntilNextProbe(t *testing.T) {
+func TestWS_SingleBackend5xx_RefusedOnlyWhileDown(t *testing.T) {
 	events, _ := withCapturedOnError(t)
 	var status atomic.Int32
 	status.Store(http.StatusInternalServerError)
@@ -388,13 +403,12 @@ func TestWS_SingleBackend5xx_DemotedUntilNextProbe(t *testing.T) {
 	if g.health.get("solo") {
 		t.Fatal("a 5xx keeps its demotion")
 	}
-	status.Store(http.StatusOK)
 	if !wsRouteRefused(t, srv) {
-		t.Fatal("want route fail (503) while demoted")
+		t.Fatal("want route fail (503) while the health check fails too")
 	}
 	waitHandlers(t)
-	if n := hits.Load(); n != 1 {
-		t.Errorf("demoted backend called again: hits=%d", n)
+	if n := hits.Load(); n != 2 {
+		t.Errorf("want one dictation and one health check, got %d requests", n)
 	}
 	sawRouteFail := false
 	for _, e := range events.All() {
@@ -405,10 +419,11 @@ func TestWS_SingleBackend5xx_DemotedUntilNextProbe(t *testing.T) {
 	if !sawRouteFail {
 		t.Error("want stt_route_fail while demoted")
 	}
-	probeResult(g, "solo", true)
+	status.Store(http.StatusOK)
+	time.Sleep(demandProbeGap)
 	res, err := streamPCMAndRead(t, srv)
 	if err != nil || res["text"] != "back" {
-		t.Errorf("after probe(ok) want the backend again, got %v %v", res, err)
+		t.Errorf("a backend that answers again must be used at once, got %v %v", res, err)
 	}
 }
 

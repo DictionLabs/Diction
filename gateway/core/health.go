@@ -1,9 +1,7 @@
 package core
 
 import (
-	"context"
 	"log"
-	"net/http"
 	"os"
 	"strconv"
 	"strings"
@@ -116,6 +114,22 @@ func (h *healthState) get(name string) bool {
 	return h.entries[name].healthy(h.now())
 }
 
+// down reports a backend that was probed before and is not healthy now.
+func (h *healthState) down(name string) bool {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	e := h.entries[name]
+	return e.probed && !e.healthy(h.now())
+}
+
+// recheckable: down, and not in a demotion that must run its time (with TTL 0, any demotion).
+func (h *healthState) recheckable(name string, timedDemotions bool) bool {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	e := h.entries[name]
+	return !e.probeOK || (e.untilProbe > 0 && timedDemotions)
+}
+
 func (g *Gateway) SetServiceHealth(name string, ok bool) {
 	g.health.probe(name, ok)
 }
@@ -125,59 +139,10 @@ func (g *Gateway) IsServiceHealthy(name string) bool {
 }
 
 func (g *Gateway) healthy(name string) bool {
-	for i := range g.backends {
-		b := &g.backends[i]
-		if !b.SkipHealthCheck {
-			continue
-		}
-		if b.Name == name {
-			return true
-		}
-		for _, a := range b.Aliases {
-			if a == name {
-				return true
-			}
-		}
+	if b := g.findBackend(name); b != nil {
+		return b.SkipHealthCheck || g.health.get(b.Name)
 	}
 	return g.health.get(name)
-}
-
-func (g *Gateway) startHealthChecker() {
-	check := func() {
-		client := &http.Client{Timeout: 5 * time.Second}
-		var wg sync.WaitGroup
-		for _, b := range g.backends {
-			if b.Disabled {
-				continue
-			}
-			if b.SkipHealthCheck {
-				continue
-			}
-			wg.Add(1)
-			go func(b Backend) {
-				defer wg.Done()
-				var resp *http.Response
-				req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, b.URL+"/health", nil)
-				if err == nil {
-					resp, err = client.Do(req)
-				}
-				ok := err == nil && resp != nil && resp.StatusCode == http.StatusOK
-				if resp != nil {
-					_ = resp.Body.Close()
-				}
-				g.health.probe(b.Name, ok)
-			}(b)
-		}
-		wg.Wait()
-	}
-	check()
-	go func() {
-		ticker := time.NewTicker(120 * time.Second)
-		defer ticker.Stop()
-		for range ticker.C {
-			check()
-		}
-	}()
 }
 
 const defaultSTTDemotionTTL = 120 * time.Second

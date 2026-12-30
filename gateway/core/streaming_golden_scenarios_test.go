@@ -117,7 +117,7 @@ func streamScenariosBasic(_ *testing.T) []sgScenario {
 		{name: "plain_get_accept_fails", query: "language=en", plainGET: true, backends: sgOKBackend("x")},
 		{
 			name: "route_fail_unhealthy", query: "language=en", backends: sgOKBackend("x"),
-			gw: func(g *Gateway) { g.health.set("small", false) },
+			gw: func(g *Gateway) { takeDown(g, "small") },
 		},
 		{
 			name: "route_log_with_fallback_model", query: "language=en", backends: sgTwoBackends(goldOK("a"), goldOK("b")),

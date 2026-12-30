@@ -52,6 +52,7 @@ type Config struct {
 type Gateway struct {
 	backends      []Backend
 	health        *healthState
+	probes        healthProbes
 	defaultModel  string
 	fallbackModel string
 	englishModel  string
@@ -126,19 +127,27 @@ func NewGateway(cfg Config) *Gateway {
 }
 
 func (g *Gateway) resolveBackend(model string) (*url.URL, *Backend) {
+	b := g.findBackend(model)
+	if b == nil {
+		return nil, nil
+	}
+	u, err := url.Parse(b.URL)
+	if err != nil {
+		return nil, nil
+	}
+	return u, b
+}
+
+func (g *Gateway) findBackend(model string) *Backend {
 	model = strings.TrimSpace(model)
 	for i := range g.backends {
 		for _, alias := range g.backends[i].Aliases {
 			if strings.EqualFold(model, alias) {
-				u, err := url.Parse(g.backends[i].URL)
-				if err != nil {
-					return nil, nil
-				}
-				return u, &g.backends[i]
+				return &g.backends[i]
 			}
 		}
 	}
-	return nil, nil
+	return nil
 }
 
 type healthResponse struct {

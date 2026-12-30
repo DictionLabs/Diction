@@ -54,6 +54,8 @@ func (c *transcriptionCall) buildProxy(proxyTarget *url.URL, proxyBackend *Backe
 // keepDirectorParity makes Rewrite send what Director did: hop-by-hop removal ran after Director.
 func (c *transcriptionCall) keepDirectorParity(pr *httputil.ProxyRequest, auth string) {
 	named := connectionNamedHeaders(pr.In.Header)
+	// The gateway has read the whole body, so there is nothing left to ask the backend about.
+	pr.Out.Header.Del("Expect")
 	if pr.In.Form == nil {
 		pr.Out.URL.RawQuery = pr.In.URL.RawQuery
 	}

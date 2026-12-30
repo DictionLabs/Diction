@@ -264,7 +264,7 @@ func (c *transcriptionCall) prepareBody() bool {
 func (c *transcriptionCall) serve() {
 	c.whisperStart = time.Now()
 	rec := httptest.NewRecorder()
-	c.buildProxy(c.target, c.backend).ServeHTTP(rec, c.r)
+	c.buildProxy(c.target, c.backend).ServeHTTP(answerRecorder{rec}, c.r)
 
 	if rec.Code < 500 {
 		flushRecorder(rec, c.w)

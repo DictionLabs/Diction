@@ -100,7 +100,7 @@ func TestStreamingOutcome_EveryTerminalExit(t *testing.T) {
 			name: "route_fail",
 			setup: func(t *testing.T) http.Handler {
 				_, g := startStreamingServer(t, "ok", http.StatusOK)
-				g.health.set("small", false)
+				takeDown(g, "small")
 				return g.StreamingHandler()
 			},
 			want: outcomeObserved{HTTPStatus: 503,

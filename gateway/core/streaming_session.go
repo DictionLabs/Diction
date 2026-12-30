@@ -169,7 +169,7 @@ func (s *streamSession) route() bool {
 		s.model = s.g.ModelForLanguage(s.language)
 	}
 	s.target, s.backend = s.g.resolveBackend(s.model)
-	if s.target == nil || !s.g.healthy(s.model) {
+	if s.target == nil || !s.g.backendReady(s.r.Context(), s.model) {
 		s.w.Header().Set("X-Diction-Route-Model", s.model)
 		s.out.endHTTP(s.r.Context(), &ErrorEvent{
 			Source:     sourceSTT,

@@ -261,7 +261,7 @@ func TestStreamingHandler_NoMatchingBackend(t *testing.T) {
 
 func TestStreamingHandler_BackendUnavailable(t *testing.T) {
 	srv, g := startStreamingServer(t, "ok", http.StatusOK)
-	g.health.set("small", false)
+	takeDown(g, "small")
 
 	resp, err := http.Get(srv.URL + "/v1/audio/stream")
 	if err != nil {
