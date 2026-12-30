@@ -637,6 +637,6 @@ Suggest 2-3 concise alternative phrasings or corrections for the selected text. 
 ## Wire Format Notes
 
 - /v1/text/* endpoints are plaintext JSON. The X-Diction-E2E header must never appear on requests to these routes.
-- /v1/audio/transcriptions and /v1/audio/stream may be E2E-encrypted when called by the Diction iOS app pointed at diction.cloud. Self-hosted gateways will never see E2E requests in normal operation.
+- On /v1/audio/transcriptions and /v1/audio/stream the Diction iOS app asks for an encrypted transcript, on Diction Cloud and self-hosted alike. Only the transcript sent back is encrypted. Audio and context rely on TLS, so a plain http address leaves them unencrypted.
 - Error shape: `{"error":"<code>"}` for most errors. Pairing failures (401): `{"error":"unauthorized","reason":"invalid_key","message":"..."}`.
 - The suggest endpoint always returns 200 with `{"suggestions":[]}` on LLM error (soft-fail). Never 5xx.
