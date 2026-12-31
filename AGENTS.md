@@ -25,7 +25,8 @@ Health check. Returns 200 when the gateway is up.
 
 ```
 Response: 200 OK
-Body: "ok"
+Content-Type: application/json
+Body: {"status":"ok","version":"v18.1","image_ref":"ghcr.io/dictionlabs/gateway:v18.1"}
 ```
 
 ### GET /v1/models

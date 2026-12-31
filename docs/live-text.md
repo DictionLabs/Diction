@@ -3,9 +3,7 @@
 The gateway can show your words while you talk (the app's **Live text** setting, under
 Home → Keyboard) on any backend above. Both settings are off by default.
 
-> Needs a gateway built after v15.0 (build from source until the next release) and the next
-> Diction app release; on older versions the settings do nothing.
-
+> Needs gateway v15.1 or later. On older versions the settings do nothing.
 
 ```yaml
     environment:

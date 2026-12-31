@@ -41,7 +41,8 @@ services:
       # --- AI Enhancement (BYO LLM) ---
       # Uncomment and configure to enable AI transcript cleanup and voice editing.
       # Works with OpenAI, Groq, Ollama, or any OpenAI-compatible provider.
-      # See README for setup guide and model recommendations.
+      # Setup guide and model recommendations:
+      # https://github.com/DictionLabs/Diction/blob/main/docs/ai-cleanup.md
       # LLM_BASE_URL: https://api.openai.com/v1
       # LLM_API_KEY: sk-...
       # LLM_MODEL: gpt-4o-mini
@@ -66,7 +67,8 @@ services:
       # DICTION_TOKEN_TTL: 2160h
       # DICTION_GATEWAY_KEY is deprecated (still honored): pinning a manual
       # key disables both rotation and DICTION_TOKEN_TTL above.
-      # --- Live text (off by default; see README "Live Text") ---
+      # --- Live text (off by default) ---
+      # https://github.com/DictionLabs/Diction/blob/main/docs/live-text.md
       # Show words while you talk (the app's Live text setting):
       # DICTION_PREVIEW: chunked
       # DICTION_PREVIEW_INTERVAL_MS: 1000

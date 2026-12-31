@@ -10,10 +10,6 @@ Still stuck? Setup questions are welcome on [r/DictionLabs](https://www.reddit.c
 | `no matching manifest for linux/arm64` on gateway image | ARM host pulling a gateway tag older than v14.1 - use `latest` |
 | Gateway exits immediately | Parakeet container failed - check its logs |
 
-
-
-<details>
-
 ## The test request fails
 
 | Response | Cause |
@@ -23,10 +19,6 @@ Still stuck? Setup questions are welcome on [r/DictionLabs](https://www.reddit.c
 | 400 Bad Request | Unsupported `response_format` (only `json` and `text`) |
 | 404 Not Found | URL typo - path must be exactly `/v1/audio/transcriptions` |
 | OOM / container crash | Not enough RAM - see [Requirements in detail](#requirements-in-detail) |
-
-
-
-<details>
 
 ## Which model answered? Timing headers
 

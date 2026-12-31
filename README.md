@@ -89,13 +89,23 @@ You'll run a small speech server at home, and your iPhone will send your voice t
 **What you need:**
 
 - Any computer that runs [Docker](https://docs.docker.com/engine/install/): a home server, a NUC, a Raspberry Pi 4 or 5, or a small VPS. No graphics card needed.
-- About 3 GB of free memory and 2 GB of disk space.
+- About 3 GB of free memory and 3 GB of disk space.
 - An iPhone on iOS 17 or newer, with [Diction from the App Store](https://apps.apple.com/app/id6759807364) installed.
 
 Then follow the five steps below. Click a step to open it.
 
 <details>
-<summary><b>Step 1 - Write the compose file</b></summary>
+<summary><b>Step 1 - Find your server's address</b></summary>
+<br>
+
+On Linux, run `hostname -I`; on a Mac, `ipconfig getifaddr en0`. You're looking for something like `192.168.1.42`.
+
+Tip: give the server a fixed address in your router, so it doesn't change after a restart.
+
+</details>
+
+<details>
+<summary><b>Step 2 - Write the compose file</b></summary>
 <br>
 
 Make a folder and save this in it as `docker-compose.yml`:
@@ -123,6 +133,8 @@ services:
       - parakeet
     environment:
       DEFAULT_MODEL: parakeet-v3
+      # Your server's address from step 1. It goes into the QR code.
+      PUBLIC_URL: http://192.168.1.42:8080
     volumes:
       # Keeps your phone paired when the container is rebuilt.
       - gateway-data:/data
@@ -139,7 +151,7 @@ This uses Parakeet, a fast speech model that runs on any CPU and knows 25 Europe
 </details>
 
 <details>
-<summary><b>Step 2 - Start it</b></summary>
+<summary><b>Step 3 - Start it</b></summary>
 <br>
 
 ```bash
@@ -157,7 +169,7 @@ Something not starting? See [Troubleshooting](docs/troubleshooting.md).
 </details>
 
 <details>
-<summary><b>Step 3 - Check that it hears you</b></summary>
+<summary><b>Step 4 - Check that it hears you</b></summary>
 <br>
 
 Make a short recording:
@@ -179,16 +191,6 @@ You should get your words back:
 ```json
 {"text":"Hello from my home server."}
 ```
-
-</details>
-
-<details>
-<summary><b>Step 4 - Find your server's address</b></summary>
-<br>
-
-On Linux, run `hostname -I`; on a Mac, `ipconfig getifaddr en0`. You're looking for something like `192.168.1.42`.
-
-Tip: give the server a fixed address in your router, so it doesn't change after a restart.
 
 </details>
 
