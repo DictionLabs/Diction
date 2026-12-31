@@ -12,7 +12,7 @@ service name, so the service name has to match the table:
 | `parakeet-v3` | `parakeet` | baked into the image | ~2.5 GB | 25 European languages; CPU only, fast |
 | `small` | `whisper-small` | `DictionLabs/whisper-small-ct2` | ~850 MB | 99 languages; best Whisper for CPU |
 | `medium` | `whisper-medium` | `DictionLabs/whisper-medium-ct2` | ~2.1 GB | More accurate, slower on CPU |
-| `large-v3-turbo` | `whisper-large-turbo` | `DictionLabs/whisper-large-v3-turbo-ct2` | ~2.3 GB | Highest accuracy; slow on CPU, fast on GPU |
+| `large-v3-turbo` | `whisper-large-turbo` | `deepdml/faster-whisper-large-v3-turbo-ct2` | ~2.3 GB | Highest accuracy; slow on CPU, fast on GPU |
 
 If the named service isn't running, every request fails with `502`. An unrecognised model name is
 not an error: the gateway falls back to `DEFAULT_MODEL`, so a typo transcribes successfully with
@@ -22,9 +22,10 @@ which backend actually served a request.
 To run `medium` or `large-v3-turbo`, take the [Whisper on CPU](speech-models.md#whisper-on-cpu-99-languages) file
 and replace `small` with the model's service name and weights in both the server and its `-pull`
 service. The whisper server does **not** fetch models on demand, so every Whisper model needs its
-pull service. The weights are CTranslate2 builds of OpenAI's checkpoints, published at
-[huggingface.co/DictionLabs](https://huggingface.co/DictionLabs), so the models your server pulls
-come from a namespace we control rather than a third party's conversion.
+pull service. The weights are CTranslate2 builds of OpenAI's checkpoints. `small` and `medium` are
+published at [huggingface.co/DictionLabs](https://huggingface.co/DictionLabs), a namespace we control.
+`large-v3-turbo` uses [deepdml's conversion](https://huggingface.co/deepdml/faster-whisper-large-v3-turbo-ct2),
+because that is the model id the gateway asks your speech server for.
 
 **Shortcut:** this repo's [`docker-compose.yml`](../docker-compose.yml) has every model as a compose
 profile, all on CPU, with pairing and the `/data` volume already set up. It defaults to Parakeet;
@@ -170,7 +171,7 @@ services:
       whisper-large-turbo:
         condition: service_healthy
     entrypoint: ["curl", "-fsS", "-X", "POST",
-                 "http://whisper-large-turbo:8000/v1/models/DictionLabs/whisper-large-v3-turbo-ct2"]
+                 "http://whisper-large-turbo:8000/v1/models/deepdml/faster-whisper-large-v3-turbo-ct2"]
     restart: "no"
 
   gateway:
@@ -196,7 +197,7 @@ The first `up` downloads ~1.6 GB of model weights into the volume; later starts 
 | Error | Fix |
 |-------|-----|
 | `could not select device driver "nvidia"` | NVIDIA Container Toolkit isn't installed, or Docker wasn't restarted after installing it |
-| Every transcription fails with "not installed locally" | `whisper-large-turbo-pull` didn't run or failed - check its logs |
+| Every transcription fails with "not installed locally" | `whisper-large-turbo-pull` didn't run, failed (check its logs), or installs a different model. It must post to `/v1/models/deepdml/faster-whisper-large-v3-turbo-ct2` |
 
 # Already Have a Voice Server?
 

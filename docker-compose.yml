@@ -194,7 +194,7 @@ services:
     depends_on:
       whisper-large-turbo:
         condition: service_healthy
-    entrypoint: ["curl", "-fsS", "-X", "POST", "http://whisper-large-turbo:8000/v1/models/DictionLabs/whisper-large-v3-turbo-ct2"]
+    entrypoint: ["curl", "-fsS", "-X", "POST", "http://whisper-large-turbo:8000/v1/models/deepdml/faster-whisper-large-v3-turbo-ct2"]
     restart: "no"
 
   parakeet:
