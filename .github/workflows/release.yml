@@ -4,15 +4,22 @@ on:
   push:
     tags: ["v*"]
 
+permissions: {}
+
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: gateway/go.mod
+          cache: false
       - name: Install ffmpeg
         timeout-minutes: 5
         run: |
@@ -30,41 +37,22 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-
-      # Uses the workflow's own GITHUB_TOKEN, not a PAT. The previous GHCR_PAT
-      # (classic, write:packages) expired 2026-08-28 and silently stopped image
-      # publishing. It is deliberately not replaced: GitHub's UI now force-selects
-      # `repo` alongside `write:packages`, so any replacement classic PAT could read
-      # every private repo, including diction-dev. GITHUB_TOKEN is scoped to this
-      # repo and this run, and `packages: write` above is all it needs for
-      # ghcr.io/dictionlabs. See ~/network/GITHUB.md on Din.
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: docker/login-action@v3
-        with:
-          registry: docker.io
-          username: dictionlabs
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          persist-credentials: false
 
       # QEMU runs only the runtime stage's `apk add` for arm64; the Go build cross-compiles.
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          image: docker.io/tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 
-      - uses: docker/metadata-action@v5
+      - uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         id: meta
         with:
-          # ghcr.io/omachala/diction-gateway is RETIRED as of v13.0 and is deliberately
-          # absent. Publishing to a personal namespace needs a credential this repo
-          # should not hold: GITHUB_TOKEN is scoped to DictionLabs, and GHCR accepts
-          # no fine-grained token at all, so the only option was a classic PAT, which
-          # GitHub now force-bundles with `repo` scope and which could therefore read
-          # every private repo. Already-published tags there stay pullable; the README
-          # tells users to move to dictionlabs/gateway. Do not re-add this ref.
+          # ghcr.io/omachala/diction-gateway is retired: do not add it back.
           images: |
             docker.io/dictionlabs/gateway
             ghcr.io/dictionlabs/gateway
@@ -74,17 +62,26 @@ jobs:
             type=raw,value={{tag}},enable=${{ startsWith(github.ref, 'refs/tags/') }}
             type=raw,value=latest
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: docker.io
+          username: dictionlabs
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: gateway
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # VERSION feeds core.Version, which GET /health reports and the app uses for its
-          # self-hosted "your gateway is behind" notice. github.ref_name is the tag (v13.0);
-          # the app strips the leading v. Without this every published image reports "dev"
-          # and the notice can never fire for anyone.
+          # VERSION is what GET /health reports; the app compares it with its own version.
           build-args: |
             IMAGE_REF=ghcr.io/dictionlabs/gateway:${{ github.ref_name }}
             VERSION=${{ github.ref_name }}
@@ -96,18 +93,22 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          body: |
-            ## Docker
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, left as it is."
+            exit 0
+          fi
+          cat > notes.md <<EOF
+          ## Docker
 
-            ```bash
-            docker pull dictionlabs/gateway:${{ github.ref_name }}
-            # also available at ghcr.io/dictionlabs/gateway (identical image)
-            ```
+          \`\`\`bash
+          docker pull dictionlabs/gateway:$TAG
+          # also available at ghcr.io/dictionlabs/gateway (identical image)
+          \`\`\`
+          EOF
+          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes --notes-file notes.md

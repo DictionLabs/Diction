@@ -1,21 +1,12 @@
 #!/usr/bin/env python3
-"""Reconcile the Diction Labs image mirrors against .github/mirror-images.json.
+"""Keep the Diction Labs image mirrors on their promoted digests.
 
-The manifest is the source of truth. `upstream_digest` is the digest we have deliberately
-promoted, and what our tag must serve. This script never follows upstream on its own: when
-upstream moves past the pinned digest it reports drift and leaves the mirror alone, so a
-promotion stays a reviewed decision.
-
-Ported from ~/scripts/diction-image-mirror.sh on Din (2026-09-11), which had authenticated with a
-classic PAT that expired and stopped publishing for two weeks. In Actions the job's own
-GITHUB_TOKEN can push to ghcr.io/dictionlabs, so no long-lived credential is needed for GHCR.
-
-Exit codes: 0 = in sync (drift is reported, not fatal), 1 = a copy failed.
+MIRROR_IMAGES is a JSON list of {name, tag, upstream, upstream_digest}. A newer source image is
+reported in drift.txt and never followed. Exit 1 when the list is missing or a copy failed.
 """
-import json, os, pathlib, subprocess, sys
+import json, os, pathlib, re, subprocess, sys
 
 REGCTL = os.environ.get("REGCTL", "regctl")
-MANIFEST = pathlib.Path(__file__).resolve().parent.parent / "mirror-images.json"
 TARGETS = ["ghcr.io/dictionlabs", "docker.io/dictionlabs"]
 
 
@@ -24,7 +15,6 @@ def run(*args):
 
 
 def digest(ref):
-    """Digest of a ref, or None when it cannot be resolved (missing/unreachable)."""
     r = run("image", "digest", ref)
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
@@ -37,63 +27,60 @@ def summary(line):
             fh.write(line + "\n")
 
 
+def load_images():
+    images = json.loads(os.environ.get("MIRROR_IMAGES") or "[]")
+    if not images:
+        sys.exit("::error::MIRROR_IMAGES is not set")
+    for img in images:
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", img["upstream_digest"]):
+            sys.exit(f"::error::{img['name']}:{img['tag']} has no valid digest")
+    return images
+
+
 def main():
-    manifest = json.loads(MANIFEST.read_text())
     failures, drift = [], []
 
-    summary("| image | upstream vs pinned | mirror action |")
+    summary("| image | source vs promoted | mirror action |")
     summary("|---|---|---|")
 
-    for img in manifest["images"]:
+    for img in load_images():
         key = f"{img['name']}:{img['tag']}"
         pinned = img["upstream_digest"]
+        source = img["upstream"].split("@")[0]
+        repo = source.rsplit(":", 1)[0]
 
-        # The manifest's `upstream` already carries a tag, so re-applying one blindly produced
-        # `…:latest-cpu:latest-cpu`, which regctl rejects. That silently made this arm of the
-        # comparison report "unreachable" on every run for months, meaning real upstream drift
-        # was never once detected. Strip any existing tag/digest, then apply the manifest tag.
-        upstream_ref = img["upstream"].split("@")[0].rsplit(":", 1)[0] + ":" + img["tag"]
-        pinned_ref = f"{img['upstream'].split('@')[0]}@{pinned}"
-
-        live = digest(upstream_ref)
+        live = digest(f"{repo}:{img['tag']}")
         if live is None:
             state = "unreachable"
-            drift.append(f"{key}: upstream unreachable ({upstream_ref})")
+            drift.append(f"{key}: source unreachable")
         elif live != pinned:
-            state = f"MOVED (live {live[:19]}…)"
-            drift.append(
-                f"{key}: upstream moved past the pinned digest.\n"
-                f"  pinned: {pinned}\n  live:   {live}\n"
-                f"  upstream: {upstream_ref}"
-            )
+            state = f"newer image ({live[:19]}…)"
+            drift.append(f"{key}: the source has a newer image.\n  promoted: {pinned}\n  live:     {live}")
         else:
-            state = "matches pinned"
+            state = "matches promoted"
 
         actions = []
         for target in TARGETS:
+            host = target.split("/")[0]
             dest = f"{target}/{img['name']}:{img['tag']}"
             current = digest(dest)
             if current == pinned:
-                actions.append(f"{target.split('/')[0]}: in sync")
+                actions.append(f"{host}: in sync")
                 continue
             if current is not None:
-                drift.append(
-                    f"{key}: {dest} had diverged from the pinned digest and was re-copied.\n"
-                    f"  was:    {current}\n  pinned: {pinned}"
-                )
-            r = run("image", "copy", pinned_ref, dest)
-            if r.returncode == 0:
-                actions.append(f"{target.split('/')[0]}: copied")
+                drift.append(f"{key}: {dest} was moved to the promoted digest.\n  was: {current}\n  now: {pinned}")
+            r = run("image", "copy", f"{repo}@{pinned}", dest)
+            if r.returncode == 0 and digest(dest) == pinned:
+                actions.append(f"{host}: copied")
             else:
-                actions.append(f"{target.split('/')[0]}: **FAILED**")
-                # Keep the tail: regctl prints harmless "Failed to mount blob" warnings first,
-                # and the real error comes last.
-                failures.append(f"{dest}: {(r.stderr or r.stdout).strip()[-600:]}")
+                actions.append(f"{host}: **FAILED**")
+                error = (r.stderr or r.stdout).strip()[-600:].replace(repo, "<source>")
+                failures.append(f"{dest}: {error}")
 
         summary(f"| `{key}` | {state} | {', '.join(actions)} |")
 
     if drift:
-        summary("\n### Drift\n")
+        summary("\n### Changes\n")
         for d in drift:
             summary("```\n" + d + "\n```")
         pathlib.Path("drift.txt").write_text("\n\n".join(drift))
@@ -105,7 +92,7 @@ def main():
         print("::error::mirror copy failed", file=sys.stderr)
         return 1
 
-    summary("\nAll mirrors serve their pinned digests.")
+    summary("\nAll mirrors serve their promoted digests.")
     return 0
 
 

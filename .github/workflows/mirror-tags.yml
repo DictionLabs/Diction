@@ -16,34 +16,46 @@ on:
         required: true
         default: "v1.2.0 v6.0 v6.1 v6.2 v7.0 v8.0 v9.0 v10.0 v10.1 v11.0 latest"
 
+permissions: {}
+
 jobs:
   mirror:
     name: Copy existing images between registries/namespaces
     runs-on: ubuntu-latest
+    permissions:
+      packages: read
     steps:
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: docker.io
           username: dictionlabs
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Copy each tag to each destination
+        env:
+          SOURCE_IMAGE: ${{ inputs.source_image }}
+          DEST_IMAGES: ${{ inputs.dest_images }}
+          TAGS: ${{ inputs.tags }}
         run: |
           set -euo pipefail
-          for tag in ${{ inputs.tags }}; do
+          read -ra tags <<< "$TAGS"
+          read -ra dests <<< "$DEST_IMAGES"
+          for tag in "${tags[@]}"; do
             echo "::group::$tag"
             tagged_dest_args=()
-            for dest in ${{ inputs.dest_images }}; do
+            for dest in "${dests[@]}"; do
               tagged_dest_args+=("--tag" "$dest:$tag")
             done
-            docker buildx imagetools create "${tagged_dest_args[@]}" "${{ inputs.source_image }}:$tag"
+            docker buildx imagetools create "${tagged_dest_args[@]}" "$SOURCE_IMAGE:$tag"
             echo "::endgroup::"
           done

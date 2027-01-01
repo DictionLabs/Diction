@@ -1,54 +1,47 @@
 name: Mirror Upstream Images
 
-# Keeps ghcr.io/dictionlabs/* and dictionlabs/* serving the digests pinned in
-# .github/mirror-images.json, which is the source of truth.
-#
-# This replaces a cron on a home server that authenticated with a classic PAT. That token
-# expired on 2026-08-28 and mirroring stopped for 14 days without anyone noticing, because the
-# script died at the registry login before reaching its own alerting. Here the job's own
-# GITHUB_TOKEN pushes to ghcr.io/dictionlabs, so there is no long-lived credential to expire,
-# and a failed run is surfaced by GitHub itself.
-#
-# Promotion stays deliberate: the workflow never follows upstream. When upstream moves past a
-# pinned digest it opens an issue and leaves the mirror alone, so a human reviews the change,
-# then bumps `upstream_digest` in the manifest.
+# Keeps ghcr.io/dictionlabs/* and dictionlabs/* on the digests we promoted. Never follows a
+# newer source image by itself: it opens an issue instead.
 
 on:
   schedule:
-    # 06:30 UTC, matching the cron this replaces.
     - cron: "30 6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  packages: write
-  issues: write
+permissions: {}
 
 jobs:
   mirror:
     name: Reconcile mirrors against pinned digests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install regctl
+        env:
+          VERSION: v0.11.5
+          SHA256: c93aa7638749f5aaac1a8e01787321889c78f0101809bb2880343478d0ba0467
         run: |
-          curl -fsSL -o regctl \
-            https://github.com/regclient/regclient/releases/download/v0.11.5/regctl-linux-amd64
-          chmod +x regctl
-          sudo mv regctl /usr/local/bin/regctl
-          regctl version
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/regctl" \
+            "https://github.com/regclient/regclient/releases/download/$VERSION/regctl-linux-amd64"
+          echo "$SHA256  $RUNNER_TEMP/bin/regctl" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/regctl"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
-      # GITHUB_TOKEN can push to ghcr.io/dictionlabs because this repo lives in that org.
-      # It cannot reach a personal namespace, which is why the retired
-      # ghcr.io/omachala/diction-gateway ref is not mirrored here. See README.
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: docker.io
           username: dictionlabs
@@ -56,26 +49,31 @@ jobs:
 
       - name: Reconcile
         id: mirror
+        env:
+          MIRROR_IMAGES: ${{ secrets.MIRROR_IMAGES }}
         run: python3 .github/scripts/mirror_images.py
 
-      # Drift is not a failure, so it needs its own durable signal. An issue is self-deduping
-      # (one per pinned-digest change), survives until someone acts, and needs no extra secret.
+      - name: Log out of the registries
+        if: always()
+        run: |
+          docker logout docker.io
+          docker logout ghcr.io
+
       - name: Report drift
         if: always() && hashFiles('drift.txt') != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const fs = require('fs');
             const body = fs.readFileSync('drift.txt', 'utf8');
-            const title = 'Upstream images have moved past their pinned digests';
+            const title = 'Image mirrors: a newer source image, or a tag was moved';
             const open = await github.rest.issues.listForRepo({
               owner: context.repo.owner, repo: context.repo.repo,
               state: 'open', labels: 'image-drift',
             });
             const existing = open.data[0];
             const text = [
-              'The mirror left these alone on purpose. Review the upstream change, test it, then',
-              'bump `upstream_digest` in `.github/mirror-images.json` to promote it.',
+              'Newer source images are left alone until they are reviewed, tested and promoted.',
               '',
               '```',
               body.trim(),

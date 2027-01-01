@@ -6,15 +6,20 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Lint, checks, tests & coverage
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: gateway/go.mod
           cache-dependency-path: gateway/go.sum
@@ -32,10 +37,3 @@ jobs:
         env:
           COVERPROFILE: ${{ github.workspace }}/gateway/coverage.txt
         run: scripts/hygiene/check.sh gateway
-
-      - name: Upload coverage reports to Codecov
-        if: always()
-        uses: codecov/codecov-action@v5
-        with:
-          files: gateway/coverage.txt
-          flags: gateway
